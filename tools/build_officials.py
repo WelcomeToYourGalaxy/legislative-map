@@ -219,9 +219,10 @@ for iso in ALL:
     for X in NATR:
         if X['c'].get(iso):
             d['rated'].append({'l': X['l'], 'srcname': X['srcname'], 'from': X['first'], 'to': X['to'], 'minv': X['minv'],
-                               'sides': 'On all four subjects the named side is the one taken by most ' + X['side'] + ', and the other side the one taken by most ' + X['other'] + '. Subjects are those under which each bill is officially filed; votes on bills with no subject on file are not counted, so some members have too few votes for a figure.',
+                               'sides': X.get('sides') or 'On all four subjects the named side is the one taken by most ' + X['side'] + ', and the other side the one taken by most ' + X['other'] + '. Subjects are those under which each bill is officially filed; votes on bills with no subject on file are not counted, so some members have too few votes for a figure.',
                                'm': [[r['n'], r['p'], r['g'], r['sit']] + [r[k] for k in K] for r in X['c'][iso]]})
     stat['rated_members'] += sum(len(b['m']) for b in d['rated'])
+    d['rated'].sort(key=lambda b: b['srcname'] == 'HowTheyVote.eu')     # the country's own chamber first
     if not d['rated']: del d['rated']
     json.dump(d, open(f'{OUT}/{iso}.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     index[iso] = {'n': nm, 'cur': nc, 'past': npast, 'cand': ncand, **({'next': fc['next']} if 'next' in fc else {}), **({'last': fc['last'][0]} if 'last' in fc else {})}
