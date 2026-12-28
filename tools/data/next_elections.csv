@@ -1,0 +1,200 @@
+iso3,country,next_legislative_election,term_years,as_written
+DZA,Algeria,2031-07,5,Jul 2031
+AGO,Angola,2027-08-24,5,24 Aug 2027
+BEN,Benin,2033-01-11,7,11 Jan 2033
+BWA,Botswana,2030-01-07,5,7 Jan 2030
+BFA,Burkina Faso,,5,NA
+BDI,Burundi,2030-07,5,Jul 2030
+CMR,Cameroon,2027-02-07,5,7 Feb 2027
+CPV,Cape Verde,2031-06,5,Jun 2031
+CAF,Central African Republic,2033-01,7,Jan 2033
+TCD,Chad,2030-02,5,Feb 2030
+COM,Comoros,2030-04,5,Apr 2030
+COD,Democratic Republic of the Congo,2028-12,5,Dec 2028
+COG,Republic of the Congo,2027-07,5,Jul 2027
+DJI,Djibouti,2028-02,5,Feb 2028
+EGY,Egypt,2031-01,5,Jan 2031
+GNQ,Equatorial Guinea,2027-11,5,Nov 2027
+ERI,Eritrea,,,NA
+SWZ,Eswatini,2028-10,5,Oct 2028
+ETH,Ethiopia,2031-06,5,Jun 2031
+GAB,Gabon,2030-11,5,Nov 2030
+GMB,Gambia,2027-04-10,5,10 Apr 2027
+GHA,Ghana,2029-01-07,4,7 Jan 2029
+GIN,Guinea,2031-05,5,May 2031
+GNB,Guinea-Bissau,2028-11,4,Nov 2028
+CIV,Ivory Coast,2031-01,5,Jan 2031
+KEN,Kenya,2027-08-10,5,10 Aug 2027
+LSO,Lesotho,2027-10,5,Oct 2027
+LBR,Liberia,2029-10,6,Oct 2029
+LBY,Libya,2027-02-17,5,17 Feb 2027
+MDG,Madagascar,2029-07,5,Jul 2029
+MWI,Malawi,2030-09-17,5,17 Sep 2030
+MLI,Mali,,5,NA
+MRT,Mauritania,2028-06,5,Jun 2028
+MUS,Mauritius,2029-11,5,Nov 2029
+MAR,Morocco,2031-09,5,Sep 2031
+MOZ,Mozambique,2029-10,5,Oct 2029
+NAM,Namibia,2030-03,5,Mar 2030
+NER,Niger,2030-07,5,Jul 2030
+NGA,Nigeria,2027-01-16,4,16 Jan 2027
+RWA,Rwanda,2029-07,5,Jul 2029
+STP,Sao Tome and Principe,2030-09,4,Sep 2030
+SEN,Senegal,2029-12,5,Dec 2029
+SYC,Seychelles,2030-10,5,Oct 2030
+SLE,Sierra Leone,2028-06,5,Jun 2028
+SOM,Somalia,,4,NA
+ZAF,South Africa,2029-09-12,5,12 Sep 2029
+SSD,South Sudan,2027-02-11,4,11 Feb 2027
+SDN,Sudan,,5,NA
+TZA,Tanzania,2030-10-29,5,29 Oct 2030
+TGO,Togo,2030-06,6,Jun 2030
+TUN,Tunisia,2027-12,5,Dec 2027
+UGA,Uganda,2031-05,5,May 2031
+ZMB,Zambia,2031-08,5,Aug 2031
+ZWE,Zimbabwe,2030-08-05,7,5 Aug 2030
+ATG,Antigua and Barbuda,2031-05,5,May 2031
+ARG,Argentina,2027-10-24,2,24 Oct 2027
+BHS,Bahamas,2031-05,5,May 2031
+BRB,Barbados,2031-05-21,5,21 May 2031
+BLZ,Belize,2030-08-09,5,9 Aug 2030
+BOL,Bolivia,2030-11,5,Nov 2030
+BRA,Brazil,2030-10-04,4,4 Oct 2030
+CAN,Canada,2029-10-15,4,15 Oct 2029
+CHL,Chile,2029-11,4,Nov 2029
+COL,Colombia,2030-03,4,Mar 2030
+CRI,Costa Rica,2030-05,4,May 2030
+CUB,Cuba,2028-03,5,Mar 2028
+DMA,Dominica,2031-12,5,Dec 2031
+DOM,Dominican Republic,2028-08,4,Aug 2028
+ECU,Ecuador,2029-05,4,May 2029
+SLV,El Salvador,2027-02-28,3,28 Feb 2027
+GRD,Grenada,2031-11,5,Nov 2031
+GTM,Guatemala,2027-06-27,4,27 Jun 2027
+GUY,Guyana,2030-09,5,Sep 2030
+HTI,Haiti,2027-07-18,6,18 Jul 2027
+HND,Honduras,2029-11,4,Nov 2029
+JAM,Jamaica,2030-09-03,5,3 Sep 2030
+MEX,Mexico,2027-06-06,3,6 Jun 2027
+NIC,Nicaragua,,6,NA
+PAN,Panama,2029-05-05,5,5 May 2029
+PRY,Paraguay,2028-04,5,Apr 2028
+PER,Peru,2031-04-13,5,13 Apr 2031
+KNA,Saint Kitts and Nevis,2027-08,5,Aug 2027
+LCA,Saint Lucia,2030-12-01,5,1 Dec 2030
+VCT,Saint Vincent and the Grenadines,2030-12,5,Dec 2030
+SUR,Suriname,2030-05-25,5,25 May 2030
+TTO,Trinidad and Tobago,2030-04,5,Apr 2030
+USA,United States,2028-11-07,2,7 Nov 2028
+URY,Uruguay,2029-10-28,5,28 Oct 2029
+VEN,Venezuela,2030-05,5,May 2030
+AFG,Afghanistan,,,NA
+ARM,Armenia,2031-06-14,5,14 Jun 2031
+AZE,Azerbaijan,2029-11-04,5,4 Nov 2029
+BHR,Bahrain,2027-12-12,4,12 Dec 2027
+BGD,Bangladesh,2031-03,5,Mar 2031
+BTN,Bhutan,2029-01,5,Jan 2029
+BRN,Brunei,,,NA
+KHM,Cambodia,2028-07-30,5,30 Jul 2028
+CHN,China,2028-03,5,Mar 2028
+CYP,Cyprus,2031-05,5,May 2031
+GEO,Georgia,2028-10,4,Oct 2028
+IND,India,2029-06,5,Jun 2029
+IDN,Indonesia,2029-10-20,5,20 Oct 2029
+IRN,Iran,2028-05,4,May 2028
+IRQ,Iraq,2029-12,4,Dec 2029
+ISR,Israel,2030-10-29,4,29 Oct 2030
+JPN,Japan,2030-02-08,4,8 Feb 2030
+JOR,Jordan,2028-09,4,Sep 2028
+KAZ,Kazakhstan,2031-06,5,Jun 2031
+KWT,Kuwait,2028-04,4,Apr 2028
+KGZ,Kyrgyzstan,2031-02,5,Feb 2031
+LAO,Laos,2031-02,5,Feb 2031
+LBN,Lebanon,2028-05,4,May 2028
+MYS,Malaysia,2028-02-17,5,17 Feb 2028
+MDV,Maldives,2029-05,5,May 2029
+MNG,Mongolia,2028-06,4,Jun 2028
+MMR,Myanmar,2031-01,5,Jan 2031
+NPL,Nepal,2031-03,5,Mar 2031
+PRK,North Korea,2031-03,5,Mar 2031
+OMN,Oman,2027-10,4,Oct 2027
+PAK,Pakistan,2029-02-28,5,28 Feb 2029
+PSE,Palestine,2027-09-11,4,11 Sep 2027
+PHL,Philippines,2028-05-08,3,8 May 2028
+QAT,Qatar,,,NA
+SAU,Saudi Arabia,,,NA
+SGP,Singapore,2030-12-05,5,5 Dec 2030
+KOR,South Korea,2028-04-12,4,12 Apr 2028
+LKA,Sri Lanka,2030-02-21,5,21 Feb 2030
+SYR,Syria,2031-07,5,Jul 2031
+TWN,Taiwan,2028-01-15,4,15 Jan 2028
+TJK,Tajikistan,2030-03,5,Mar 2030
+THA,Thailand,2030-03-25,4,25 Mar 2030
+TLS,Timor-Leste,2028-05,5,May 2028
+TUR,Turkey,2028-05-07,5,7 May 2028
+TKM,Turkmenistan,2028-04,5,Apr 2028
+ARE,United Arab Emirates,2027-10,4,Oct 2027
+UZB,Uzbekistan,2029-10,5,Oct 2029
+VNM,Vietnam,2031-03,5,Mar 2031
+YEM,Yemen,,6,NA
+ALB,Albania,2029-06-25,4,25 Jun 2029
+AND,Andorra,2027-06-05,4,5 Jun 2027
+AUT,Austria,2029-10-24,5,24 Oct 2029
+BLR,Belarus,2028-03-22,4,22 Mar 2028
+BEL,Belgium,2029-07-10,5,10 Jul 2029
+BIH,Bosnia and Herzegovina,2030-10-06,4,6 Oct 2030
+BGR,Bulgaria,2030-06-30,4,30 Jun 2030
+HRV,Croatia,2028-04-30,4,30 Apr 2028
+CZE,Czech Republic,2029-10,4,Oct 2029
+DNK,Denmark,2030-03-23,4,23 Mar 2030
+EST,Estonia,2027-03-07,4,7 Mar 2027
+FIN,Finland,2027-04-18,4,18 Apr 2027
+FRA,France,2029-06,5,Jun 2029
+DEU,Germany,2029-03-25,4,25 Mar 2029
+GRC,Greece,2027-07-25,4,25 Jul 2027
+HUN,Hungary,2030-05,4,May 2030
+ISL,Iceland,2028-12-02,4,2 Dec 2028
+IRL,Ireland,2030-01,5,Jan 2030
+ITA,Italy,2027-12-22,5,22 Dec 2027
+XKX,Kosovo,2030-08-11,4,11 Aug 2030
+LVA,Latvia,2030-10,4,Oct 2030
+LIE,Liechtenstein,2029-02,4,Feb 2029
+LTU,Lithuania,2028-10-08,4,8 Oct 2028
+LUX,Luxembourg,2028-10-08,5,8 Oct 2028
+MLT,Malta,2031-06,5,Jun 2031
+MDA,Moldova,2029-09,4,Sep 2029
+MCO,Monaco,2028-02,5,Feb 2028
+MNE,Montenegro,2027-06-30,4,30 Jun 2027
+NLD,Netherlands,2030-05-15,4,15 May 2030
+MKD,North Macedonia,2028-05,4,May 2028
+NOR,Norway,2029-09,4,Sep 2029
+POL,Poland,2027-11-11,4,11 Nov 2027
+PRT,Portugal,2029-10-14,4,14 Oct 2029
+ROU,Romania,2028-11-30,4,30 Nov 2028
+RUS,Russia,2031-09,5,Sep 2031
+SMR,San Marino,2029-06,5,Jun 2029
+SRB,Serbia,2030-10,4,Oct 2030
+SVK,Slovakia,2027-09-25,4,25 Sep 2027
+SVN,Slovenia,2030-03-22,4,22 Mar 2030
+ESP,Spain,2030-12-29,4,29 Dec 2030
+SWE,Sweden,2030-09-08,4,8 Sep 2030
+CHE,Switzerland,2027-10-24,4,24 Oct 2027
+UKR,Ukraine,,5,NA
+GBR,United Kingdom,2029-08-15,5,15 Aug 2029
+VAT,Vatican City,,,NA
+AUS,Australia,2028-05-20,,20 May 2028
+COK,Cook Islands,2030-08,4,Aug 2030
+FJI,Fiji,2027-02-06,4,6 Feb 2027
+KIR,Kiribati,2028-08,4,Aug 2028
+MHL,Marshall Islands,2027-11-15,4,15 Nov 2027
+FSM,Micronesia,2027-03-02,2,2 Mar 2027
+NRU,Nauru,2029-10,4,Oct 2029
+NZL,New Zealand,2030-01-19,3,19 Jan 2030
+NIU,Niue,2029-05,3,May 2029
+PLW,Palau,2028-11-07,4,7 Nov 2028
+PNG,Papua New Guinea,2027-07,5,Jul 2027
+WSM,Samoa,2030-08,5,Aug 2030
+SLB,Solomon Islands,2028-04,4,Apr 2028
+TON,Tonga,2029-11,4,Nov 2029
+TUV,Tuvalu,2028-01,4,Jan 2028
+VUT,Vanuatu,2029-01,4,Jan 2029

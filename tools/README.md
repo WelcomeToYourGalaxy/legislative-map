@@ -1,0 +1,28 @@
+# Officials and the legislative forecast
+
+`officials/<ISO3>.json` holds, for one country: the members sitting now (`cur`), people recorded in an earlier
+term who are not sitting now (`past`), people recorded as candidates since 2015 who are not sitting now (`cand`),
+what V-Party says about each party (`parties`), and the forecast (`fc`). `officials/index.json` holds the totals
+and the date each country's next election is due. The page reads these files when a country is opened and when
+the Legislative Forecast button is pressed.
+
+Rebuild:
+
+    python3 -I tools/build_officials.py MEMBERS_DIR WORKDIR GLP.csv VDEM_ROUND5.csv [TODAY]
+
+- `MEMBERS_DIR`: the full member files written by `legislature-src/tools/build_members.py` in the maps
+  repository when it is given a fourth argument (sitting members from OpenSanctions and Wikidata, party ratings
+  from V-Party).
+- `WORKDIR`: `qiso.json` (Wikidata id to ISO3) and the files made by the fetch scripts here:
+  `fetch_everypolitician.py` then `aggregate_everypolitician.py` (ep.json), `fetch_wikidata_missing.py` and
+  `fetch_wikidata_missing_wide.py` (gap2.json, gap3.json), `fetch_wikidata_candidates.py` (cand.json),
+  `fetch_wikipedia_lists.py` (wp.json: the people each Wikipedia list of members links to, read through the
+  Wikidata query service). The scripts hold the paths they were run with; change them before a rerun.
+- `GLP.csv`: the Global Leadership Project's by-person file.
+- `VDEM_ROUND5.csv`: `legislature-src/data/vdem_2025_round5.csv` in the maps repository.
+- `tools/data/next_elections.csv`: the date each next election is due, from Wikipedia's list of next general
+  elections, read 28 December 2026. Refresh it by hand before a rebuild.
+
+Limits. Names are matched by spelling. A list of sitting members exists for 151 countries; the others show the
+latest earlier list. Candidates come from Wikidata and are deep only where volunteers entered them. Ratings are of
+parties, not of members. The forecast states base rates from the record, not predictions.
