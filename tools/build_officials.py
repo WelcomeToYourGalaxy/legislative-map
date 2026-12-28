@@ -22,6 +22,7 @@ QI = J('qiso.json'); GAP = J('gap2.json'); EP = J('ep.json'); CAND = J('cand.jso
 for k, v in J('gap3.json').items():      # a second, wider query for some countries
     if v: GAP[k] = (GAP.get(k) or []) + v
 WP = J('wp.json') if os.path.exists(os.path.join(W, 'wp.json')) else {}
+NATR = [json.load(open(f, encoding='utf8')) for f in sorted(glob.glob(os.path.join(W, 'ratings_*.json')))]   # national chambers, made by rate_<country>_members.py
 EPR = J('ep_ratings.json') if os.path.exists(os.path.join(W, 'ep_ratings.json')) else {'c': {}}   # made by rate_ep_members.py
 VD = {r['country_text_id']: r for r in csv.DictReader(open(V5, encoding='utf8'))}
 def num(r, k):
@@ -210,11 +211,18 @@ for iso in ALL:
     nc = sum(len(p['m']) for p in C); npast = sum(len(p['m']) for p in past); ncand = sum(len(p['m']) for p in cands)
     d = {'iso': iso, 'n': nm, 'built': TODAY, 'cur': C, 'parties': parties.get(iso, []), 'past': past, 'cand': cands, 'fc': fc}
     if seats: d['seats'] = int(seats)
+    K = ('env', 'eq', 'immig', 'lab', 'loy', 'att'); d['rated'] = []
     if EPR['c'].get(iso):
-        K = ('env', 'eq', 'immig', 'lab', 'loy', 'att')
-        d['rated'] = [{'l': 'Members of the European Parliament', 'src': 'htv', 'from': EPR['first'], 'to': EPR['export'], 'minv': EPR['minv'],
-                       'm': [[r['n'], r['p'], r['g'], r['sit']] + [r[k] for k in K] for r in EPR['c'][iso]]}]
-        stat['rated_members'] += len(EPR['c'][iso])
+        d['rated'].append({'l': 'Members of the European Parliament', 'srcname': 'HowTheyVote.eu', 'from': EPR['first'], 'to': EPR['export'], 'minv': EPR['minv'],
+                           'sides': 'Environment, equality and migration: the side taken by most of the Greens/EFA group. Workers and welfare: the side taken by most of The Left group. The other side in each case is the one taken by most of the European Conservatives and Reformists.',
+                           'm': [[r['n'], r['p'], r['g'], r['sit']] + [r[k] for k in K] for r in EPR['c'][iso]]})
+    for X in NATR:
+        if X['c'].get(iso):
+            d['rated'].append({'l': X['l'], 'srcname': X['srcname'], 'from': X['first'], 'to': X['to'], 'minv': X['minv'],
+                               'sides': 'On all four subjects the named side is the one taken by most ' + X['side'] + ', and the other side the one taken by most ' + X['other'] + '. Subjects are those under which each bill is officially filed; votes on bills with no subject on file are not counted, so some members have too few votes for a figure.',
+                               'm': [[r['n'], r['p'], r['g'], r['sit']] + [r[k] for k in K] for r in X['c'][iso]]})
+    stat['rated_members'] += sum(len(b['m']) for b in d['rated'])
+    if not d['rated']: del d['rated']
     json.dump(d, open(f'{OUT}/{iso}.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     index[iso] = {'n': nm, 'cur': nc, 'past': npast, 'cand': ncand, **({'next': fc['next']} if 'next' in fc else {}), **({'last': fc['last'][0]} if 'last' in fc else {})}
     stat['current'] += nc; stat['earlier'] += npast; stat['candidates'] += ncand
