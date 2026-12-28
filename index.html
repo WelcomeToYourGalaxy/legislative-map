@@ -344,6 +344,11 @@
 #fcBtn{pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:700;color:#ffe2a6;background:rgba(255,209,102,0.10);border:1px solid rgba(255,209,102,0.45);border-radius:16px;padding:6px 13px;margin-left:8px;transition:all .15s;}
 #fcBtn:hover{color:#fff;border-color:#ffd166;background:rgba(255,209,102,0.2);}
 @media (max-width:640px){#fcBtn{font-size:10.5px;padding:5px 11px;margin-left:5px;}}
+.off-wide{max-height:300px;padding:3px 2px;}
+.off-wide .off-rt{font-size:10px;table-layout:fixed;}
+.off-wide .off-rt th:first-child{width:38%;}
+.off-rt td i{font-style:normal;color:#8a9ab5;font-size:10px;}
+.off-rt tr.was td{color:#8a9ab5;}
 </style>
 </head>
 <body>
@@ -363,7 +368,7 @@
     </table>
     <span style="color:#8aa0c8;">The low <i>raw</i> figures for counties and municipalities reflect real-world absence &mdash; most of the world's ~47,000 counties and ~250,000 municipalities publish nothing online. A blank lower-tier unit means &ldquo;no source found,&rdquo; not &ldquo;unchecked.&rdquo; Realistic figures below the national line are estimates (&plusmn;15 pts) and sit near the ceiling of what is machine-verifiable.</span><br><br>
 
-    <b>Forecast and officials.</b> Each country’s panel opens with a <i>legislative forecast</i> &mdash; when the next election is due, how many seats usually change hands, and what the country’s record leads one to expect &mdash; and a list of its <i>officials</i>: members sitting now, earlier members who are not sitting now, and people recorded as candidates. The <span style="color:#ffe2a6;">Legislative Forecast</span> button at the top explains how to read any legislature’s calendar and lists the elections ahead.<br><br>
+    <b>Forecast and officials.</b> Each country’s panel opens with a <i>legislative forecast</i> &mdash; when the next election is due, how many seats usually change hands, and what the country’s record leads one to expect &mdash; and a list of its <i>officials</i>: members sitting now, earlier members who are not sitting now, and people recorded as candidates. Where a chamber publishes how each member voted, members are rated on their own votes; so far this covers the European Parliament. The <span style="color:#ffe2a6;">Legislative Forecast</span> button at the top explains how to read any legislature’s calendar and lists the elections ahead.<br><br>
     <b>Navigate.</b> Click a country to zoom in &mdash; its first-level regions load and any that hold sources light up. Click a lit region to open a list of its legislators, vote records, watchdogs and other sources, and to drill deeper into its sub-divisions (state &rarr; county &rarr; municipal). Click empty space or zoom out to step back up.<br><br>
     <b>The coloured dots are physical buildings, not the sources above</b> &mdash; town halls, parliaments and accountability offices, plotted so you can see where law-making actually happens. Zoom in to see them: <span style="color:#5aa9ff;">&#9679; blue = town halls</span>, <span style="color:#ffd166;">&#9679; yellow = parliaments</span>, <span style="color:#6be675;">&#9679; green = audit</span>, <span style="color:#c77dff;">&#9679; purple = electoral</span>, <span style="color:#ff9f43;">&#9679; orange = ombudsman</span> &mdash; zoom in, then click a dot for its name &amp; link (toggle them off, top-right, to browse regions freely).<br><br>
     <b>Two ways to filter:</b><br>
@@ -1698,6 +1703,10 @@ initIndex();
     h+='<div class="off-h">Candidates on record since 2015, not sitting now &middot; '+nk.toLocaleString()+'</div>';
     if(nk)h+='<div class="off-note">People recorded as standing at an election. Coverage depends on what volunteers have entered in Wikidata, so it is deep in a few countries and thin in most.</div>';
     d.cand.forEach(function(p,i){ h+='<details class="off-sub" data-k="cand" data-i="'+i+'"><summary>'+esc(p.l)+' <span>&middot; '+p.m.length+'</span></summary><div class="off-list"></div></details>'; });
+    (d.rated||[]).forEach(function(R,i){ var ns=R.m.filter(function(m){return m[3];}).length;
+      h+='<div class="off-h">Rated on their own votes &middot; '+R.m.length+'</div>'+
+        '<details class="off-sub off-rated" data-k="rated" data-i="'+i+'"><summary>'+esc(R.l)+' <span>&middot; '+ns+' sitting, '+(R.m.length-ns)+' earlier &middot; HowTheyVote.eu</span></summary><div class="off-list off-wide"></div></details>'+
+        '<div class="off-note">These are ratings of the member, from every recorded vote between '+esc(day(R.from))+' and '+esc(day(R.to))+'. For each subject, only the votes on which the two sides split are counted, and the figure is the share of the member\u2019s For and Against votes that fell on the named side, from 0 to 100. Environment, equality and migration: the side taken by most of the Greens/EFA group. Workers and welfare: the side taken by most of The Left group. The other side in each case is the one taken by most of the European Conservatives and Reformists. A dash means fewer than '+R.minv+' such votes. Grp.: how often the member voted with most of their own group. Pres.: the share of recorded votes the member took part in. A figure shows how a member voted when the sides split. It does not measure belief or the quality of the laws.</div>'; });
     var rated=P.filter(function(p){return p.r;});
     if(rated.length){ var K=[['env','Env.'],['lgbt','LGBT'],['immig','Immig.'],['welf','Welfare'],['lr','L\u2013R'],['client','Favours']];
       h+='<div class="off-h">Where the parties stand</div><table class="off-rt"><tr><th>Party</th>'+K.map(function(k){return '<th>'+k[1]+'</th>';}).join('')+'</tr>';
@@ -1705,7 +1714,15 @@ initIndex();
       h+='</table><div class="off-note">These are ratings of the party, not of the member. Environment: share of experts who named it among the party\u2019s main issues. LGBT equality and immigration: 0 (strongly opposes) to 4 (strongly supports). Welfare: 0 (opposes public welfare) to 5 (wants it for everyone). Left to right on the economy: 0 to 6. Favours for votes: 0 (none) to 4 (its main effort). Source: V-Party, V-Dem Institute, latest election coded to 2019.</div>'; }
     h+='<div class="off-note">Sitting members: OpenSanctions Politically Exposed Persons (CC BY-NC 4.0) and Wikidata, read December 2026. Earlier members: EveryPolitician (terms to 2019), Wikidata and the Global Leadership Project (about 2010 to 2013). Lists can be out of date or incomplete. Names are matched by spelling, so a person whose name is written two ways can appear twice.</div>';
     return h; }
-  function fill(det,d,all){ var p=d[det.dataset.k][+det.dataset.i], P=d.parties||[], box=det.querySelector('.off-list'), k=det.dataset.k;
+  function fillRated(det,d,all){ var R=d.rated[+det.dataset.i], box=det.querySelector('.off-list');
+    var q=(det.closest('.off-body').querySelector('.off-find').value||'').toLowerCase().trim();
+    var list=R.m; if(q)list=list.filter(function(m){ return (m[0]+' '+m[1]+' '+m[2]).toLowerCase().indexOf(q)>=0; });
+    var n=all?list.length:Math.min(list.length,MAXROWS), c=function(v){ return v==null?'<td class="n">&ndash;</td>':'<td>'+v+'</td>'; };
+    var h='<table class="off-rt"><tr><th>Member</th><th title="Environment and climate">Env.</th><th title="Equality: women, LGBT people, non-discrimination">Eq.</th><th title="Asylum and migration, towards more open">Mig.</th><th title="Workers and welfare">Work</th><th title="Voted with own group">Grp.</th><th title="Took part in votes">Pres.</th></tr>';
+    for(var i=0;i<n;i++){ var m=list[i]; h+='<tr'+(m[3]?'':' class="was"')+'><td>'+esc(m[0])+'<br><i>'+esc([m[1],m[2]].filter(Boolean).join(' \u00b7 '))+(m[3]?'':' \u00b7 earlier')+'</i></td>'+c(m[4])+c(m[5])+c(m[6])+c(m[7])+c(m[8])+c(m[9])+'</tr>'; }
+    h+='</table>'+(list.length>n?'<div class="more" data-more="1">Show all '+list.length+'</div>':'');
+    box.innerHTML=list.length?h:'<div><i>No match.</i></div>'; return list.length; }
+  function fill(det,d,all){ if(det.dataset.k==='rated')return fillRated(det,d,all); var p=d[det.dataset.k][+det.dataset.i], P=d.parties||[], box=det.querySelector('.off-list'), k=det.dataset.k;
     var q=(det.closest('.off-body').querySelector('.off-find').value||'').toLowerCase().trim();
     var fmt=k==='cur'?function(m){ var pn=m[1]>=0&&P[m[1]]?P[m[1]].n:''; return esc(m[0])+(pn?' <i>&middot; '+esc(pn)+'</i>':''); }
       :k==='past'?function(m){ var y=m[2]&&m[3]&&m[2]!==m[3]?m[2]+'\u2013'+m[3]:(m[3]||m[2]||''); return esc(m[0])+(m[1]?' <i>&middot; '+esc(m[1])+'</i>':'')+(y?' <i>&middot; '+y+'</i>':''); }

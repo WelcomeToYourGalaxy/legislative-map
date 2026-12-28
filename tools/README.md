@@ -26,3 +26,10 @@ Rebuild:
 Limits. Names are matched by spelling. A list of sitting members exists for 151 countries; the others show the
 latest earlier list. Candidates come from Wikidata and are deep only where volunteers entered them. Ratings are of
 parties, not of members. The forecast states base rates from the record, not predictions.
+
+## Ratings of individual members
+
+`tools/rate_ep_members.py HTV_DIR OUT.json` scores every Member of the European Parliament on their own recorded
+votes from the HowTheyVote.eu export (github.com/HowTheyVote/data, latest release). The rule is at the top of the
+script. Put OUT.json in WORKDIR as `ep_ratings.json` and `build_officials.py` adds a `rated` block to each member
+country's file. Other chambers need their own vote data and are added the same way.

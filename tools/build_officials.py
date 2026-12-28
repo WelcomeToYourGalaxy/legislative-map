@@ -22,6 +22,7 @@ QI = J('qiso.json'); GAP = J('gap2.json'); EP = J('ep.json'); CAND = J('cand.jso
 for k, v in J('gap3.json').items():      # a second, wider query for some countries
     if v: GAP[k] = (GAP.get(k) or []) + v
 WP = J('wp.json') if os.path.exists(os.path.join(W, 'wp.json')) else {}
+EPR = J('ep_ratings.json') if os.path.exists(os.path.join(W, 'ep_ratings.json')) else {'c': {}}   # made by rate_ep_members.py
 VD = {r['country_text_id']: r for r in csv.DictReader(open(V5, encoding='utf8'))}
 def num(r, k):
     try:
@@ -209,6 +210,11 @@ for iso in ALL:
     nc = sum(len(p['m']) for p in C); npast = sum(len(p['m']) for p in past); ncand = sum(len(p['m']) for p in cands)
     d = {'iso': iso, 'n': nm, 'built': TODAY, 'cur': C, 'parties': parties.get(iso, []), 'past': past, 'cand': cands, 'fc': fc}
     if seats: d['seats'] = int(seats)
+    if EPR['c'].get(iso):
+        K = ('env', 'eq', 'immig', 'lab', 'loy', 'att')
+        d['rated'] = [{'l': 'Members of the European Parliament', 'src': 'htv', 'from': EPR['first'], 'to': EPR['export'], 'minv': EPR['minv'],
+                       'm': [[r['n'], r['p'], r['g'], r['sit']] + [r[k] for k in K] for r in EPR['c'][iso]]}]
+        stat['rated_members'] += len(EPR['c'][iso])
     json.dump(d, open(f'{OUT}/{iso}.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     index[iso] = {'n': nm, 'cur': nc, 'past': npast, 'cand': ncand, **({'next': fc['next']} if 'next' in fc else {}), **({'last': fc['last'][0]} if 'last' in fc else {})}
     stat['current'] += nc; stat['earlier'] += npast; stat['candidates'] += ncand
