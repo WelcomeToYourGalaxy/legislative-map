@@ -21,7 +21,7 @@ def rate(v, vt, A, B, minv, min_side=5):
         c = cast[cast.vid.isin(j.index)].merge(j[['a']], left_on='vid', right_index=True); c['w'] = (c.f == c.a).astype(int)
         s = c.groupby('pid').w.agg(['mean', 'count']); out[k] = s[s['count'] >= minv]; meta[k] = {'votes': int(len(j)), 'filed': len(ids)}
     gm = cast.groupby(['vid', 'party']).f.agg(['mean', 'count']).reset_index(); gm = gm[(gm['count'] >= 3) & ((gm['mean'] - .5).abs() > 1e-9)]
-    gm = gm[~gm.party.isin(['', 'Independent', 'Independents', 'niez.'])]              # no party line to be loyal to
+    gm = gm[~gm.party.isin(['', 'Independent', 'Independents', 'niez.', 'UFG'])]              # no party line to be loyal to
     l = cast.merge(gm, on=['vid', 'party']); loy = (l.f == (l['mean'] > .5).astype(int)).groupby(l.pid).mean()
     return out, meta, loy
 
