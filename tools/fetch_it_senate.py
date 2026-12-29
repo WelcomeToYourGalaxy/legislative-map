@@ -55,6 +55,6 @@ for m, n, g, i, e in paged(f'SELECT ?m ?n ?g ?i ?e WHERE {{ ?m ocd:aderisce ?a ;
     sen.setdefault(m, [n, []]); x = [g, i, e]
     if x not in sen[m][1]: sen[m][1].append(x)
 json.dump(sen, open(f'{D}/senators.json', 'w'), ensure_ascii=False)
-grp = {}
-for g, p, o in q('SELECT DISTINCT ?g ?p ?o WHERE { ?a osr:legislatura ' + LEG + ' ; osr:gruppo ?g . ?g ?p ?o . FILTER(isLiteral(?o)) }') or []: grp.setdefault(g, {})[p.rsplit('/', 1)[1].rsplit('#', 1)[-1]] = o
+grp = {}                                               # a group's name is kept on its "denominazione" records; the latest one is used
+for g, t, i in q('SELECT DISTINCT ?g ?t ?i WHERE { ?a osr:legislatura ' + LEG + ' ; osr:gruppo ?g . ?g osr:denominazione ?d . ?d osr:titolo ?t . OPTIONAL { ?d osr:inizio ?i } } ORDER BY ?g ?i') or []: grp[g] = {'titolo': t}
 json.dump(grp, open(f'{D}/groups.json', 'w'), ensure_ascii=False)
