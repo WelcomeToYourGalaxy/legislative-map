@@ -33,3 +33,7 @@ parties, not of members. The forecast states base rates from the record, not pre
 votes from the HowTheyVote.eu export (github.com/HowTheyVote/data, latest release). The rule is at the top of the
 script. Put OUT.json in WORKDIR as `ep_ratings.json` and `build_officials.py` adds a `rated` block to each member
 country's file. Other chambers need their own vote data and are added the same way.
+
+`tools/rate_kr_members.py DIR OUT.json` does the same for South Korea's National Assembly from the public kna database
+(github.com/kyusik-yang/kna, no key). Put OUT.json in WORKDIR as `ratings_kor.json`. It publishes loyalty only; the
+reason is at the top of the script.
