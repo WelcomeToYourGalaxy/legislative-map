@@ -1,8 +1,9 @@
-"""Adds the sitting members in data/sitting_wikipedia.json to officials/<ISO3>.json for places that have no sitting list.
+"""Adds the sitting members in data/sitting_wikipedia.json and data/sitting_official.json to officials/<ISO3>.json for places that have no sitting list.
 
   python3 -I add_sitting_lists.py
 
-The names were read from member tables on Wikipedia (the page of each list is recorded beside it). A place that
+The names were read from member tables on Wikipedia and from parliaments' own websites (the page of each list is
+recorded beside it). A place that
 already has a sitting list is left alone. A person added as sitting is taken off the earlier and candidate lists.
 build_officials.py runs this at the end of a rebuild."""
 import json, os, re, unicodedata
@@ -17,6 +18,8 @@ def load(p): return json.load(open(p, encoding='utf8'))
 def dump(x, p): json.dump(x, open(p, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 
 lists = load(os.path.join(ROOT, 'tools', 'data', 'sitting_wikipedia.json'))
+lists.update(load(os.path.join(ROOT, 'tools', 'data', 'sitting_official.json')))
+WIKI = set(load(os.path.join(ROOT, 'tools', 'data', 'sitting_wikipedia.json')))
 index = load(os.path.join(OFF, 'index.json'))
 for iso, x in lists.items():
     path = os.path.join(OFF, iso + '.json'); d = load(path)
@@ -25,7 +28,7 @@ for iso, x in lists.items():
     for name, party in x['m']:
         if party and party not in at: at[party] = len(d['parties']); d['parties'].append({'n': party})
         members.append([name, at.get(party, -1)])
-    d['cur'] = [{'l': x['l'], 'src': 'wl', 'm': sorted(members, key=lambda m: key(m[0]))}]
+    d['cur'] = [{'l': x['l'], 'src': 'wl' if x['page'].startswith('Wikipedia') or iso in WIKI else 'of', 'm': sorted(members, key=lambda m: key(m[0]))}]
     now = {key(m[0]) for m in members} - {''}
     for part in ('past', 'cand'):
         for p in d[part]: p['m'] = [m for m in p['m'] if key(m[0]) not in now]

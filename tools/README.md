@@ -41,3 +41,5 @@ reason is at the top of the script.
 `tools/add_sitting_lists.py` (run at the end of a rebuild) fills places with no sitting list from
 `tools/data/sitting_wikipedia.json`: names read from Wikipedia member tables with `tools/wikitables.py`, on the date
 recorded in the file. Check those lists again after each place's next election.
+`tools/data/sitting_official.json` holds a second batch (30 Dec 2026) read from parliaments' own websites and from
+Wikipedia in other languages; North Macedonia's names are transliterated from Macedonian.
