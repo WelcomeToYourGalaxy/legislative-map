@@ -230,3 +230,5 @@ for iso in ALL:
     stat['countries_current'] += 1 if nc else 0; stat['countries_any'] += 1 if (nc or npast or ncand) else 0
 json.dump({'built': TODAY, **stat, 'c': index}, open(OUT + '/index.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 print(dict(stat), 'files', len(index))
+import subprocess
+subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'add_sitting_lists.py')], check=True)    # places the sources above miss
