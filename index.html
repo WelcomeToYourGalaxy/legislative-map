@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css"/>
+<script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700&family=Playfair+Display:wght@700;800&display=swap');
   :root { --accent:#4a8fe7; --accent-hi:#7bb8f5; --accent-soft:rgba(74,143,231,0.22); }
@@ -472,6 +474,51 @@ a.wire-h:hover{color:#fff;text-decoration:underline;}
 </style>
 </head>
 <body>
+<style>
+/* ===== round 10: columns that share their height, zoom buttons in the open, basemap menu, self-updating calendar ===== */
+body.has-bm #globe{display:block;z-index:0;}
+body.has-bm .leaflet-control-attribution{display:none;}
+#globe .maplibregl-ctrl-attrib{display:none !important;}
+body:not(.v-globe) #globe .maplibregl-ctrl-group{display:none;}
+#globe .maplibregl-ctrl-group{background:rgba(20,26,42,0.92);border:1px solid var(--accent-soft);box-shadow:none;}
+#globe .maplibregl-ctrl-group button+button{border-top-color:var(--accent-soft);}
+#globe .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1) brightness(.8);}
+#bmAttr{position:fixed;right:0;bottom:0;z-index:999;padding:1px 8px;font-size:10px;line-height:1.5;color:#7f8aa0;background:rgba(20,26,42,0.8);border-radius:6px 6px 0 0;text-align:right;}
+#bmAttr a{color:#9fb2d8;text-decoration:none;}
+#bmAttr:empty{display:none;}
+#viewTog select{font:700 11px 'DM Sans',sans-serif;color:#cdd8ef;background:transparent;border:0;border-left:1px solid var(--accent-soft);padding:6px 7px;cursor:pointer;outline:0;}
+#viewTog select:hover{color:#fff;}
+#viewTog select option,#viewTog select optgroup{background:#141a2a;color:#e0ddd5;font-weight:400;}
+#viewNote{cursor:pointer;}
+#viewNote,body.v-globe #viewNote{display:none;}
+.fc-when,.fc-up em{font-style:normal;color:#9fb2d8;margin-left:8px;font-size:.9em;}
+.fc-up.late i,.fc-up.late em{color:#9fb2d8;}
+.fc-cal a{color:var(--accent-hi);}
+.fc-cal .fc-src{color:#8a9ab5;}
+.wire-more{text-align:center;padding:9px 0 4px;}
+@media (min-width:901px){
+  /* a folded box gives its room to the box above or below it */
+  #sidebar{height:calc(100vh - 84px);max-height:none !important;}
+  #helpPanel{flex:1 1 0 !important;min-height:0;display:flex;flex-direction:column;}
+  #helpPanel .help-head{flex:0 0 auto;}
+  #helpPanel .help-body{flex:1 1 auto;min-height:0;max-height:none !important;}
+  #helpPanel.collapsed{flex:0 0 auto !important;}
+  #indexPanel{flex:1.15 1 0 !important;min-height:0 !important;}
+  #indexPanel.collapsed{flex:0 0 auto !important;}
+  /* Lens and On the map: the same height */
+  #rightbar{height:calc(100vh - 84px) !important;max-height:calc(100vh - 84px);}
+  #controls,#legend{flex:1 1 50% !important;min-height:0;box-sizing:border-box;}
+  #controls.boxcol,#legend.lgcol{flex:0 0 auto !important;}
+  /* zoom buttons: clear of the boxes, at the foot of the open map */
+  .leaflet-top.leaflet-left{top:auto !important;left:auto !important;right:296px !important;bottom:34px !important;display:flex;flex-direction:column;align-items:flex-end;}
+  .leaflet-top.leaflet-left .leaflet-control{margin:6px 0 0 0;float:none;}
+  #globe .maplibregl-ctrl-bottom-right{right:296px;bottom:34px;}
+  #globe .maplibregl-ctrl-bottom-right .maplibregl-ctrl{margin:0;}
+  #bmAttr{right:296px;max-width:calc(100vw - 920px);min-width:240px;}
+  body #viewNote.show{display:block;}
+}
+@media (max-width:900px){ #globe .maplibregl-ctrl-bottom-right{right:auto;left:0;bottom:22px;} #viewTog select{max-width:92px;} }
+</style>
 <div id="sidebar">
 <div id="helpPanel">
   <div class="help-head" onclick="this.parentNode.classList.toggle('collapsed')"><span>How to use this map</span><span class="help-tog">&minus;</span></div>
@@ -488,12 +535,12 @@ a.wire-h:hover{color:#fff;text-decoration:underline;}
     </table>
     <span style="color:#8aa0c8;">The low <i>raw</i> figures for counties and municipalities reflect real-world absence &mdash; most of the world's ~47,000 counties and ~250,000 municipalities publish nothing online. A blank lower-tier unit means &ldquo;no source found,&rdquo; not &ldquo;unchecked.&rdquo; Realistic figures below the national line are estimates (&plusmn;15 pts) and sit near the ceiling of what is machine-verifiable.</span><br><br>
 
-    <b>Forecast.</b> Each country’s panel opens with a <i>legislative forecast</i>: when the next election is due, how many seats usually change hands, and what the country’s record leads one to expect. The <span style="color:#ffe2a6;">Legislative Forecast</span> button at the top explains how to read any legislature’s calendar and lists the elections ahead. The lists of members, earlier members and candidates, and the ratings of members on their own votes, have moved to the <a href="https://welcometoyourgalaxy.github.io/maps/legislative_bodies.html" target="_blank" rel="noopener" style="color:#ffe2a6;">Every Seat, Every Office</a> map.<br><br>
+    <b>Forecast.</b> Each country’s panel opens with a <i>legislative forecast</i>: when the next election is due, how many seats usually change hands, and what the country’s record leads one to expect. The <span style="color:#ffe2a6;">Legislative Forecast</span> button at the top explains how to read any legislature’s calendar and lists the elections ahead. The dates come from Wikipedia’s list of next general elections, which this map checks twice a day, and the days to go are counted from today. The lists of members, earlier members and candidates, and the ratings of members on their own votes, have moved to the <a href="https://welcometoyourgalaxy.github.io/maps/legislative_bodies.html" target="_blank" rel="noopener" style="color:#ffe2a6;">Every Seat, Every Office</a> map.<br><br>
     <b>Navigate.</b> Click a country to zoom in &mdash; its first-level regions load and any that hold sources light up. Click a lit region to open a list of its legislators, vote records, watchdogs and other sources, and to drill deeper into its sub-divisions (state &rarr; county &rarr; municipal). Click empty space or zoom out to step back up.<br><br>
     <b>The coloured dots are physical buildings, not the sources above</b> &mdash; town halls, parliaments and accountability offices, plotted so you can see where law-making actually happens. Zoom in to see them: <span style="color:#5aa9ff;">&#9679; blue = town halls</span>, <span style="color:#ffd166;">&#9679; yellow = parliaments</span>, <span style="color:#6be675;">&#9679; green = audit</span>, <span style="color:#c77dff;">&#9679; purple = electoral</span>, <span style="color:#ff9f43;">&#9679; orange = ombudsman</span> &mdash; zoom in, then click a dot for its name &amp; link (toggle them off, top-right, to browse regions freely).<br><br>
     <b>Two ways to filter:</b><br>
-    <b>Two views.</b> <i>Flat</i> is the working map: countries, regions and buildings. <i>Globe</i> shows the same countries, international bodies, buildings and wire stories on a sphere. Switch with the buttons at the top right.<br><br>
-    <b>The Global Wire</b> carries headlines about legislatures in 30 languages. Filter it by language, topic, country and date, and press <i>Show them on the map</i> to pin the count of stories on each country.<br><br>
+    <b>Two views.</b> The map opens on the <i>Globe</i>: countries, international bodies, buildings and wire stories on a sphere. <i>Flat</i> is the working map, where a country&rsquo;s regions open. Switch with the buttons at the top right. The menu beside them changes the basemap: Jurassic, Atlas, Bioluminescent, Hell or Standard.<br><br>
+    <b>The Global Wire</b> carries headlines about legislatures in 30 languages. The newest come first, in one list. Filter it by language, topic, country and date, and press <i>Show them on the map</i> to pin the count of stories on each country.<br><br>
     <b>1&middot; Lens pills (right)</b> &mdash; each lens is a kind of accountability (legislators, votes &amp; bills, lobbying, campaign finance, asset disclosure, the laws themselves&hellip;). Selecting one filters the map to that theme: only countries and regions that actually hold a source of that type stay highlighted, the rest dim, so you can see coverage and gaps at a glance. Below the pills you can narrow further by source type, trust, media and voice.<br>
     <b>2&middot; This index (below)</b> &mdash; the full directory of <i>every</i> source on the map. Group &amp; sort it with the two drop-downs (by country, level, lens, source type&hellip;) and search by name in the filter box.<br><br>
     
@@ -513,7 +560,7 @@ a.wire-h:hover{color:#fff;text-decoration:underline;}
       <select id="wfAge" title="Dates"><option value="1">Past 24 hours</option><option value="7">Past 7 days</option><option value="30" selected>Past 30 days</option><option value="0">All dates</option></select>
       <input id="wfQ" type="text" placeholder="Search headlines and outlets…" autocomplete="off">
     </div>
-    <div class="wire-tools"><button id="wireMapBtn" type="button">&#9678; Show them on the map</button><span class="wire-tabs"><span class="wire-tab on" data-wm="topic" onclick="setWireMode('topic')">By topic</span><span class="wire-tab" data-wm="day" onclick="setWireMode('day')">By day</span></span></div>
+    <div class="wire-tools"><button id="wireMapBtn" type="button">&#9678; Show them on the map</button></div>
     <div id="wireItems"><div class="wire-load">Loading the wire&hellip;</div></div>
     <div class="wire-foot"><span id="wireSrc"></span><span class="wire-refresh" onclick="loadWire(true)">&#8635; refresh</span></div>
   </div>
@@ -557,7 +604,8 @@ a.wire-h:hover{color:#fff;text-decoration:underline;}
 <canvas id="sky"></canvas>
 <div id="map"></div>
 <div id="globe"></div>
-<div id="viewTog" title="Globe or flat map"><button type="button" data-v="globe">&#127760; Globe</button><button type="button" data-v="flat" class="on">&#9645; Flat</button></div>
+<div id="viewTog"><button type="button" data-v="globe" title="The world as a globe">&#127760; Globe</button><button type="button" data-v="flat" class="on" title="The flat working map">&#9645; Flat</button><select id="bmSel" title="Basemap" aria-label="Basemap"></select></div>
+<div id="bmAttr"></div>
 <div id="viewNote">The globe shows countries, international bodies, buildings and wire stories. To open a country’s regions, switch to Flat.</div>
 <div id="bigBox"><div id="bigHead" title="Drag to move"><span class="bb-nav"><button id="bigBack" type="button" title="Back">&#8249;</button><button id="bigFwd" type="button" title="Forward">&#8250;</button></span><span id="bigTitle"></span><span id="bigClose" title="Close">&times;</span></div><div id="bigBody"></div></div>
 <div id="gbCrumb" style="display:none"></div>
@@ -1799,43 +1847,137 @@ initIndex();
 })();
 </script>
 <script>
-/* ---- legislative forecast: one small file per country in forecast/. The lists of members moved to the Every Seat, Every Office map ---- */
+/* ---- legislative forecast: one small file per country in forecast/, kept current by forecast_update.py (twice a day),
+   and read straight from Wikipedia's list of next general elections when the visitor's browser can reach it.
+   Everything that depends on today's date (days to go, where a country stands in its term) is worked out when a box opens.
+   The lists of members moved to the Every Seat, Every Office map ---- */
 (function(){
   var BASES=['https://raw.githubusercontent.com/WelcomeToYourGalaxy/legislative-map/main/forecast/','forecast/'];
-  var cache={}, BODIES='https://welcometoyourgalaxy.github.io/maps/legislative_bodies.html';
+  var cache={}, BODIES='https://welcometoyourgalaxy.github.io/maps/legislative_bodies.html', LABEL='Election to the legislature';
+  var WPAGE='List_of_next_general_elections', WURL='https://en.wikipedia.org/wiki/'+WPAGE;
+  var WAPI='https://en.wikipedia.org/w/api.php?action=parse&page='+WPAGE+'&prop=wikitext&formatversion=2&format=json&origin=*';
+  var KEEP=30*60*1000, LIVEKEEP=2*60*60*1000;
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  function get(name){ if(cache[name])return cache[name];
-    cache[name]=fetch(BASES[0]+name).then(function(r){ if(!r.ok)throw 0; return r.json(); })
-      .catch(function(){ return fetch(BASES[1]+name).then(function(r){ if(!r.ok)throw 0; return r.json(); }); })
+  function get(name){ var c=cache[name]; if(c&&Date.now()-c.t<KEEP)return c.p;
+    var p=fetch(BASES[0]+name,{cache:'no-cache'}).then(function(r){ if(!r.ok)throw 0; return r.json(); })
+      .catch(function(){ return fetch(BASES[1]+name,{cache:'no-cache'}).then(function(r){ if(!r.ok)throw 0; return r.json(); }); })
       .catch(function(){ delete cache[name]; return null; });
-    return cache[name]; }
+    cache[name]={t:Date.now(),p:p}; return p; }
+
+  /* ---------- dates ---------- */
+  var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function p2(n){ return (n<10?'0':'')+n; }
   function day(s){ if(!s)return ''; var m=/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?/.exec(s); if(!m)return s; if(!m[2])return m[1];
-    var mo=['January','February','March','April','May','June','July','August','September','October','November','December'][+m[2]-1];
-    return (m[3]&&!(m[3]==='01'&&m[2]==='01')?(+m[3])+' ':'')+mo+' '+m[1]; }
-  function calHTML(d){ var f=d.fc||{}, h='<div class="fc-cal">';
-    h+='<b>Last election</b><span>'+(f.last?esc(f.last[0])+(f.last[1]==='due'?' (counted back one term from the date the next is due)':' (latest recorded by V-Dem)'):'None recorded')+'</span>';
-    h+='<b>Next election</b><span>'+(f.next?'Due by '+esc(day(f.next[1]))+(f.term?' &middot; terms of '+f.term+' years':''):'No date recorded yet. Check the electoral body among this country\u2019s sources.')+'</span>';
+    return (m[3]?(+m[3])+' ':'')+MONTHS[+m[2]-1]+' '+m[1]; }
+  function today(){ var n=new Date(); return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()); }
+  /* a date string as a moment; a date with no day counts as the first of its month, or the last when end is set */
+  function at(s,end){ var m=/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?/.exec(s||''); if(!m)return null;
+    if(m[3])return Date.UTC(+m[1],+m[2]-1,+m[3]); if(m[2])return end?Date.UTC(+m[1],+m[2],0):Date.UTC(+m[1],+m[2]-1,1);
+    return end?Date.UTC(+m[1],11,31):Date.UTC(+m[1],0,1); }
+  function daysTo(s){ var t=at(s,true); return t==null?null:Math.round((t-today())/864e5); }
+  function passed(s){ var n=daysTo(s); return n!=null&&n<0; }
+  /* "in 17 days", "in about 5 months", "this month" */
+  function when(s){ if(!s||passed(s))return ''; var m=/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?/.exec(s), n=new Date();
+    if(!m[3]){ if(!m[2])return ''; var mo=(+m[1]-n.getFullYear())*12+(+m[2]-1-n.getMonth());
+      return mo<=0?'this month':mo===1?'next month':mo<24?'in about '+mo+' months':'in about '+Math.round(mo/12)+' years'; }
+    var d=Math.round((at(s)-today())/864e5); if(d===0)return 'today'; if(d===1)return 'tomorrow'; if(d<=120)return 'in '+d+' days';
+    var k=Math.round(d/30.44); return k<24?'in about '+k+' months':'in about '+Math.round(d/365.25)+' years'; }
+
+  /* ---------- the list on Wikipedia, read in the visitor's browser ---------- */
+  var MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+  var ALIAS={'cape verde':['CPV'],'ivory coast':['CIV'],'czech republic':['CZE'],'micronesia':['FSM'],'myanmar':['MMR'],'vatican city':['VAT'],'kosovo':['XKX','XKS'],'east timor':['TLS'],'gambia':['GMB'],'bahamas':['BHS'],'turkiye':['TUR']};
+  function norm(s){ s=String(s||''); try{ s=s.normalize('NFKD').replace(/[\u0300-\u036f]/g,''); }catch(e){}
+    return s.toLowerCase().replace(/\(.*?\)/g,' ').replace(/&/g,' and ').replace(/[^a-z' -]/g,' ').replace(/^\s*the\s+/,'').replace(/\s+/g,' ').trim(); }
+  function wdate(s){ var m=/^\s*(?:(\d{1,2})\s+)?([A-Za-z]{3})[a-z]*\.?\s+(\d{4})\s*$/.exec(s||''); if(!m)return null; var mo=MON[m[2].toLowerCase()]; if(!mo)return null;
+    return m[3]+'-'+p2(mo)+(m[1]?'-'+p2(+m[1]):''); }
+  function wcell(c){ c=c.replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g,''); var d=/\{\{\s*dts\s*\|([^}]*)\}\}/i.exec(c), l=/\[\[([^\]|#]+)/.exec(c);
+    var plain=c.replace(/\{\{[^}]*\}\}/g,' ').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').trim();
+    return [d?wdate(d[1]):null,l?l[1].trim():'',plain]; }
+  function wparse(text){ var out={}; String(text).split(/\n\|-[^\n]*/).forEach(function(row){ var m=/\{\{\s*flag(?:country|icon)?\s*\|\s*([^}|]+)/i.exec(row); if(!m)return;
+      var cells=[]; row.split('\n').forEach(function(line){ line=line.trim(); if(line.charAt(0)!=='|'||line.indexOf('|}')===0||line.indexOf('|+')===0)return; line.slice(1).split('||').forEach(function(x){ cells.push(x.trim()); }); });
+      var k=-1; for(var i=0;i<cells.length;i++)if(/\{\{\s*flag/i.test(cells[i])){ k=i; break; } if(k<0)return;
+      var rest=cells.slice(k+1), r={term:null,last:null,next:null,title:'',open:false};
+      if(rest.length>=3&&!/^colspan\s*=\s*"?3/.test(rest[0])){ var t=/^\s*(\d+(?:\.\d+)?)\s*$/.exec(rest[0]); if(t)r.term=+t[1];
+        r.last=wcell(rest[1])[0]; var nx=wcell(rest[2]); r.next=nx[0]; r.title=nx[0]?nx[1]:''; r.open=!nx[0]&&/^next/i.test(nx[2]); }
+      out[m[1].trim()]=r; });
+    return out; }
+  window.__fcParse=wparse;
+  var livePromise=null, liveAt=0;
+  function live(){ if(livePromise&&Date.now()-liveAt<LIVEKEEP)return livePromise; liveAt=Date.now();
+    try{ var s=JSON.parse(sessionStorage.getItem('lamElections')||'null'); if(s&&Date.now()-s.t<LIVEKEEP){ liveAt=s.t; return livePromise=Promise.resolve(s); } }catch(e){}
+    var ctl=window.AbortController?new AbortController():null, timer=setTimeout(function(){ if(ctl)ctl.abort(); },7000);
+    livePromise=fetch(WAPI,ctl?{signal:ctl.signal}:undefined).then(function(r){ if(!r.ok)throw 0; return r.json(); }).then(function(j){ clearTimeout(timer);
+        var rows=wparse(j.parse.wikitext), n=0, dated=0; Object.keys(rows).forEach(function(k){ n++; if(rows[k].next)dated++; });
+        if(n<150||dated<120)throw 0;        /* the page has changed shape: fall back on the files */
+        var s={t:Date.now(),rows:rows}; try{ sessionStorage.setItem('lamElections',JSON.stringify(s)); }catch(e){} return s; })
+      .catch(function(){ clearTimeout(timer); liveAt=Date.now()-LIVEKEEP+5*60*1000; return null; });   /* try again in five minutes */
+    return livePromise; }
+  /* the calendar: the files, with the live list laid over them. Gives {c:{ISO:{n,term,last,next}}, live, read} */
+  function calendar(){ return Promise.all([get('index.json'),live()]).then(function(a){ var ix=a[0], lv=a[1]; if(!ix)return null;
+      var c={}, by={}; Object.keys(ix.c).forEach(function(iso){ var x=ix.c[iso]; c[iso]={n:x.n,term:x.term||null,last:x.last||null,next:x.next||null}; var k=norm(x.n); (by[k]=by[k]||[]).push(iso); });
+      if(lv)Object.keys(lv.rows).forEach(function(name){ var r=lv.rows[name]; (ALIAS[norm(name)]||by[norm(name)]||[]).forEach(function(iso){ var x=c[iso]; if(!x)return;
+          if(r.term)x.term=r.term; if(r.last)x.last=[r.last,'wiki'];
+          if(r.next)x.next=[LABEL,r.next].concat(r.title?[r.title]:[]); else if(r.open||r.term==null)x.next=null; x.live=1; }); });
+      return {c:c,live:!!lv,read:lv?null:(ix.checked||ix.built)}; }); }
+  /* a country's file with the calendar's dates in place of its own */
+  function fresh(d){ return calendar().then(function(cal){ var x=cal&&cal.c[d.iso]; if(!x)return d;
+      var f={}, o=d.fc||{}; Object.keys(o).forEach(function(k){ f[k]=o[k]; }); if(x.term)f.term=x.term; if(x.last)f.last=x.last;
+      if(x.next)f.next=x.next; else if(x.live)delete f.next;
+      var e={}; Object.keys(d).forEach(function(k){ e[k]=d[k]; }); e.fc=f; e.src=cal.live?'live':(cal.read||''); return e; }).catch(function(){ return d; }); }
+  function srcNote(d){ return d.src==='live'?'read from Wikipedia\u2019s list just now':d.src?'read from Wikipedia\u2019s list on '+day(d.src):'from Wikipedia\u2019s list'; }
+
+  /* ---------- where a country stands in its term, worked out today ---------- */
+  var PH_DUE='An election is due within a year', PH_NEW='A new term has just begun', PH_MID='The middle of the term', HELD=' An election has been held since, so check the present shares.';
+  function phase(f){ var nx=f.next&&f.next[1], last=f.last&&f.last[0], T=f.term;
+    if(nx&&passed(nx))return ['The date has passed','The election was due by '+day(nx)+'. If it has been held, the list this map reads does not yet give the date of the one after it. Check the electoral body among this country\u2019s sources.'];
+    if(nx&&daysTo(nx)<=365)return [PH_DUE,'Expect few hard decisions before the vote, more spending that voters can see, and members spending their time in their districts. Bills that are not passed before the chamber rises usually lapse.'];
+    var start=null; if(last&&last.length>=7)start=at(last); else if(nx&&T){ var m=/^(\d{4})(.*)$/.exec(nx); start=at((+m[1]-Math.floor(T))+m[2]); }
+    if(start==null)return null; var yrs=(today()-start)/(365.25*864e5);
+    if(yrs<1)return [PH_NEW,'This is when the largest laws are passed, because the winners are at full strength and the next vote is far away. Expect the government\u2019s main programme to be put through in these months.'];
+    if(!nx||!T)return null;
+    if(yrs>T+0.5)return ['A term that has run over','The last election was held in '+new Date(start).getUTCFullYear()+', more than one term of '+T+' years ago. The next is due by '+day(nx)+'.'];
+    return [PH_MID,'About '+Math.max(1,Math.min(Math.round(yrs),T))+' of '+T+' years have passed. Expect routine lawmaking, the yearly budget and the work of committees to fill the calendar. This is the best time to follow a bill from start to finish.']; }
+  /* the stored lines, with the one about the calendar replaced by today's */
+  function lines(f){ var st=(f.lines||[]).filter(function(l){ return l[0]!==PH_DUE&&l[0]!==PH_NEW&&l[0]!==PH_MID; });
+    var ly=f.last&&+String(f.last[0]).slice(0,4), by=f.big&&f.big[1];
+    st=st.map(function(l){ var t=String(l[1]); if(t.indexOf(HELD)>=0){ t=t.replace(HELD,''); } if(by&&ly&&ly>by&&t.indexOf('The largest party took')===0)t+=HELD; return [l[0],t]; });
+    var none=st.some(function(l){ return l[0]==='No working chamber'; }), p=none?null:phase(f);
+    return (p?[p]:[]).concat(st); }
+
+  /* ---------- what a box shows ---------- */
+  function calHTML(d){ var f=d.fc||{}, h='<div class="fc-cal">', nx=f.next&&f.next[1];
+    h+='<b>Last election</b><span>'+(f.last?(f.last[1]==='wiki'?esc(day(f.last[0])):esc(f.last[0])+(f.last[1]==='due'?' (counted back one term from the date the next is due)':' (latest recorded by V-Dem)')):'None recorded')+'</span>';
+    h+='<b>Next election</b><span>';
+    if(nx&&!passed(nx)){ var w=when(nx); h+='Due by '+esc(day(nx))+(w?' <em class="fc-when">'+w+'</em>':'')+(f.term?' &middot; terms of '+f.term+' years':'')+
+        (f.next[2]?' &middot; <a href="https://en.wikipedia.org/wiki/'+encodeURIComponent(f.next[2].replace(/ /g,'_'))+'" target="_blank" rel="noopener">its page on Wikipedia \u2197</a>':''); }
+    else if(nx)h+='Was due by '+esc(day(nx))+'. That date has passed and no later one is listed yet.';
+    else h+='No date is set. Check the electoral body among this country\u2019s sources.';
+    h+='</span>';
     if(d.seats)h+='<b>Seats</b><span>'+d.seats+' in the lower or only chamber</span>';
+    h+='<b>Dates</b><span class="fc-src">'+srcNote(d)+'</span>';
     return h+'</div>'; }
-  function fcHTML(d){ var f=d.fc||{}, h='';
+  function fcHTML(d){ var f=d.fc||{}, h='', ls=lines(f);
     (f.turn||[]).forEach(function(t){ var p=Math.round(t[1]*100);
       h+='<div class="fc-line"><b>How many seats change hands</b>In the '+esc(t[0])+', about '+p+' in every 100 members of a new term were not members in the term before (average of the last '+(t[2]===1?'change of term':t[2]+' changes of term')+' recorded to 2019). Expect about that share of the sitting names to be gone after the next election, and expect a new member to need a year or more to learn the procedure.</div>'; });
-    (f.lines||[]).forEach(function(l){ h+='<div class="fc-line"><b>'+esc(l[0])+'</b>'+esc(l[1])+'</div>'; });
-    if(!(f.lines||[]).length&&!(f.turn||[]).length)h+='<div class="off-note">No measured indicators are available for this place, so no expectations are stated.</div>';
-    h+='<div class="off-note">A forecast here is a base rate, not a prediction: what the record of this country leads one to expect, to be checked against the news. Dates the next election is due: Wikipedia\u2019s list of next general elections, read 28 December 2026; many are the latest date the law allows, and an election can be called sooner. Seat shares and indicators: V-Dem Institute, V-Dem Dataset version 16 (2026), values for 2025. Turnover: computed from EveryPolitician term lists.</div>';
+    ls.forEach(function(l){ h+='<div class="fc-line"><b>'+esc(l[0])+'</b>'+esc(l[1])+'</div>'; });
+    if(!ls.length&&!(f.turn||[]).length)h+='<div class="off-note">No measured indicators are available for this place, so no expectations are stated.</div>';
+    h+='<div class="off-note">A forecast here is a base rate, not a prediction: what the record of this country leads one to expect, to be checked against the news. Election dates: <a href="'+WURL+'" target="_blank" rel="noopener">Wikipedia\u2019s list of next general elections</a>, '+srcNote(d)+'; this map checks the list twice a day, and the days to go are counted from today. Many dates are the latest the law allows, and an election can be called sooner. Seat shares and indicators: V-Dem Institute, V-Dem Dataset version 16 (2026), values for 2025. Turnover: computed from EveryPolitician term lists.</div>';
     return h; }
   function peopleLink(){ return '<a class="off-open" href="'+BODIES+'" target="_blank" rel="noopener"><span>Members, earlier members and candidates: on the Every Seat, Every Office map</span><b>\u2197</b></a>'; }
-  function boxHTML(d){ var nl=((d.fc||{}).lines||[]).length+((d.fc||{}).turn||[]).length;
+  function boxHTML(d){ var nl=lines(d.fc||{}).length+((d.fc||{}).turn||[]).length;
     return calHTML(d)+'<div class="off-btns"><button type="button" class="off-open" data-w="fc"><span>Legislative forecast: what to expect</span><b>'+nl+'</b></button>'+peopleLink()+'</div>'; }
-  function openBig(d,w){ var nm=d.n||d.iso;
-    window.showBigBox(nm+' \u00b7 Legislative forecast',calHTML(d)+fcHTML(d)+'<div class="off-btns">'+peopleLink()+'</div>'); }
-  function bindOpen(root,d){ root.querySelectorAll('button.off-open').forEach(function(b){ b.addEventListener('click',function(){ openBig(d,b.dataset.w); }); }); }
+  function openBig(d){ fresh(d).then(function(e){ var nm=e.n||e.iso;
+    window.showBigBox(nm.replace(/^the /,'The ')+' \u00b7 Legislative forecast',calHTML(e)+fcHTML(e)+'<div class="off-btns">'+peopleLink()+'</div>'); }); }
+  function bindOpen(root,d){ root.querySelectorAll('button.off-open').forEach(function(b){ b.addEventListener('click',function(){ openBig(d); }); }); }
   window.offHydrate=function(){ var els=document.querySelectorAll('#infoBody .off-box[data-iso]');
     els.forEach(function(el){ if(el.dataset.done)return; el.dataset.done='1'; var iso=el.dataset.iso;
       el.innerHTML='<div class="off-load">Loading the forecast\u2026</div>';
-      get(iso+'.json').then(function(d){ if(!el.isConnected)return; if(!d){ el.innerHTML=''; return; } el.innerHTML=boxHTML(d); bindOpen(el,d); }); }); };
+      get(iso+'.json').then(function(d){ if(!el.isConnected)return; if(!d){ el.innerHTML=''; return; }
+        el.innerHTML=boxHTML(d); bindOpen(el,d);                                   /* the file first, */
+        fresh(d).then(function(e){ if(!el.isConnected||e===d)return; el.innerHTML=boxHTML(e); bindOpen(el,d); }); }); }); };   /* then today's dates */
   window.offBox=function(iso){ return '<div class="off-box" data-iso="'+esc(iso)+'"></div>'; };
-  /* the world view: how to read any legislature's calendar, and the elections ahead */
+
+  /* ---------- the world view: how to read any legislature's calendar, and the elections ahead ---------- */
   var GUIDE=[
    ['Read the calendar first','A legislature moves in a cycle, and where a country stands in it tells you more than the day\u2019s news. The months after an election are when the largest laws pass, because the winners hold their full strength and the next vote is far off.'],
    ['The budget sets the year','Every year has a budget season with a legal deadline. Expect unrelated measures to be attached to the budget, because it is the one bill that must pass.'],
@@ -1845,23 +1987,904 @@ initIndex();
    ['When no one wins outright','Expect weeks or months of bargaining before a government forms. The written agreement between the parties is the best single guide to the laws of the next term.'],
    ['Most of the names stay, some go','In most chambers a majority of members return. The people who leave do not disappear: former members come back as candidates, ministers, appointees and lobbyists, which is why the Every Seat, Every Office map lists them.'],
    ['Where to look','A bill is easiest to change early: at consultation, then in committee. By the final vote the outcome is usually known. Use the Votes &amp; Bills lens for the record, Lobbying and Campaign $ for who is asking, and the audit and electoral bodies on the map for what happens afterwards.']];
+  function nice(n){ n=String(n||'').replace(/^the /,''); return n; }
+  function aheadHTML(cal){ if(!cal)return '<div class="off-note">The calendar could not be loaded.</div>';
+    var up=[], gone=[], had={}; Object.keys(cal.c).sort().forEach(function(iso){ var x=cal.c[iso]; if(!x.next||x.n===iso)return; var k=x.n+'|'+x.next[1]; if(had[k])return; had[k]=1;   /* Kosovo has two codes */
+      (passed(x.next[1])?gone:up).push([at(x.next[1],true),iso,nice(x.n),x.next[1]]); });
+    var srt=function(a,b){ return a[0]-b[0]||a[2].localeCompare(b[2]); }; up.sort(srt); gone.sort(srt);
+    var row=function(u,late){ var w=late?'date passed':when(u[3]); return '<div class="fc-up'+(late?' late':'')+'" data-iso="'+u[1]+'"><span>'+esc(u[2])+'</span><i>'+esc(day(u[3]))+(w?'<em>'+w+'</em>':'')+'</i></div>'; };
+    var h=gone.map(function(u){ return row(u,true); }).join('')+up.map(function(u){ return row(u,false); }).join('');
+    if(!h)h='<div class="off-note">No dated election ahead is recorded.</div>';
+    return h+'<div class="off-note">'+up.length+' elections ahead. The date by which each country\u2019s next election to its legislature is due, from <a href="'+WURL+'" target="_blank" rel="noopener">Wikipedia\u2019s list of next general elections</a>, '+(cal.live?'read from the list just now':'read on '+esc(day(cal.read)))+
+      '. This map checks the list twice a day and counts the days from today, so the calendar keeps itself current. Many dates are the latest the law allows, and an election can be called sooner.'+(gone.length?' A row marked \u201cdate passed\u201d is an election whose date has gone by and whose next date the list does not give yet.':'')+'</div>'; }
   window.offWorld=function(){ var h='<div class="off-box" data-done="1">';
     h+='<div class="off-note" style="font-size:11.5px;color:#c4d2e8;">What to expect from a legislature, and how to find your way around one. Select any country on the map for its own forecast. The people in and around each chamber are listed on the <a href="'+BODIES+'" target="_blank" rel="noopener">Every Seat, Every Office</a> map.</div>';
-    h+='<div class="lens-group"><div class="lg-head" onclick="this.parentNode.classList.toggle(\'collapsed\')"><span class="lg-caret">&#9662;</span>How to read the territory</div><div class="lg-body">'+GUIDE.map(function(g){ return '<div class="fc-line"><b>'+g[0]+'</b>'+g[1]+'</div>'; }).join('')+'</div></div>';
-    h+='<div class="lens-group"><div class="lg-head" onclick="this.parentNode.classList.toggle(\'collapsed\')"><span class="lg-caret">&#9662;</span>Elections ahead</div><div class="lg-body" id="fcAhead"><div class="off-load">Loading the calendar\u2026</div></div></div>';
+    h+='<div class="lens-group collapsed"><div class="lg-head" onclick="this.parentNode.classList.toggle(\'collapsed\')"><span class="lg-caret">&#9662;</span>How to read the territory</div><div class="lg-body">'+GUIDE.map(function(g){ return '<div class="fc-line"><b>'+g[0]+'</b>'+g[1]+'</div>'; }).join('')+'</div></div>';
+    h+='<div class="lens-group collapsed"><div class="lg-head" onclick="this.parentNode.classList.toggle(\'collapsed\')"><span class="lg-caret">&#9662;</span>Elections ahead</div><div class="lg-body" id="fcAhead"><div class="off-load">Loading the calendar\u2026</div></div></div>';
     h+='</div>';
     window.showBigBox('Legislative forecast',h,function(){
-    get('index.json').then(function(ix){ var a=document.getElementById('fcAhead'); if(!a)return;
-      if(!ix){ a.innerHTML='<div class="off-note">The calendar could not be loaded.</div>'; return; }
-      var up=[]; Object.keys(ix.c).forEach(function(iso){ var x=ix.c[iso]; if(x.next)up.push([x.next[1],iso,x.n,x.next[0]]); }); up.sort();
-      a.innerHTML=(up.length?up.map(function(u){ return '<div class="fc-up" data-iso="'+u[1]+'" title="'+esc(u[3])+'"><span>'+esc(u[2])+'</span><i>'+esc(day(u[0]))+'</i></div>'; }).join(''):'<div class="off-note">No dated election ahead is recorded.</div>')+
-        '<div class="off-note">The date by which each country\u2019s next election to its legislature is due, from Wikipedia\u2019s list of next general elections, read '+esc(day(ix.built))+'. Many are the latest date the law allows, and an election can be called sooner.</div>';
-      a.addEventListener('click',function(e){ var r=e.target.closest('.fc-up'); if(r)window.offOpen(r.dataset.iso,r.querySelector('span').textContent); });
- }); }); };
+      calendar().then(function(cal){ var a=document.getElementById('fcAhead'); if(!a)return; a.innerHTML=aheadHTML(cal);
+        if(!a.dataset.bound){ a.dataset.bound='1'; a.addEventListener('click',function(e){ var r=e.target.closest('.fc-up'); if(r)window.offOpen(r.dataset.iso,r.querySelector('span').textContent); }); } }); }); };
   window.offOpen=function(iso,name){ try{ if(window.__flyTo)window.__flyTo(iso); }catch(e){}
-    get(iso+'.json').then(function(d){ if(d)openBig(d,'fc'); }); };
+    get(iso+'.json').then(function(d){ if(d)openBig(d); }); };
   var b=document.getElementById('fcBtn'); if(b)b.addEventListener('click',window.offWorld);
 })();
+</script>
+<script>
+/* Culprits basemaps for Leaflet 1.9.4 — the six basemaps of the Culprits map
+ * (https://welcometoyourgalaxy.github.io/culprits/), ported from its map/app.js.
+ * Needs, loaded before this script: Leaflet 1.9.4, maplibre-gl@5.24.0 (JS + CSS)
+ * and @maplibre/maplibre-gl-leaflet@0.1.4.
+ * Use: var bm = CulpritsBasemaps.attach(leafletMap, { initial: "night" }); bm.set("atlas"); bm.current();
+ * Left out from Culprits: its data layers, 3D terrain, globe, sky/atmosphere
+ * and UI (the hologram, menus, notes, the click ring). */
+(function () {
+"use strict";
+var ROOT = "https://welcometoyourgalaxy.github.io/culprits/";
+var LIST = [["satellite", "Jurassic"], ["atlas", "Atlas"],
+  ["night", "Bioluminescent"], ["hell", "Hell"], ["outlines", "Standard"]];
+
+/* ---------- settings, as in Culprits ---------- */
+var PLATE = { url: ROOT + "atlas-plate.webp?v=207",
+  top: 85.05112877980659, bottom: -85.05112877980659, fadeIn: 3, fadeOut: 5 };
+var ATLAS_TUNE = { sat: .15, con: .05, lift: .03, hue: -6, sea: .55, green: .30, warm: .22 };
+var BASE_GRADE = {
+  atlas: { "raster-brightness-min": ATLAS_TUNE.lift, "raster-brightness-max": 1,
+           "raster-saturation": ATLAS_TUNE.sat, "raster-contrast": ATLAS_TUNE.con, "raster-hue-rotate": ATLAS_TUNE.hue },
+  satellite: { "raster-brightness-min": 0.02, "raster-brightness-max": 0.92,
+               "raster-saturation": 0.12, "raster-contrast": 0.06, "raster-hue-rotate": 0 },
+};
+var SAT_RELIEF = {
+  colour: ["interpolate", ["linear"], ["elevation"],
+    -8000, "rgba(10,22,42,0.8)", -3500, "rgba(12,28,50,0.72)", -1200, "rgba(16,40,60,0.6)",
+    -200, "rgba(26,70,86,0.38)", -40, "rgba(40,96,102,0.22)", 0, "rgba(40,90,90,0.1)",
+    1, "rgba(46,52,34,0.32)", 400, "rgba(48,54,36,0.3)", 1000, "rgba(64,70,44,0.28)",
+    1700, "rgba(108,100,66,0.26)", 2500, "rgba(118,90,60,0.3)", 3300, "rgba(110,80,62,0.32)",
+    4300, "rgba(102,92,84,0.3)", 5500, "rgba(132,128,122,0.2)"],
+  seabed: ["interpolate", ["linear"], ["elevation"],
+    -8000, "rgba(10,22,42,0.8)", -3500, "rgba(12,28,50,0.72)", -1200, "rgba(16,40,60,0.6)",
+    -200, "rgba(26,70,86,0.38)", -40, "rgba(40,96,102,0.22)", -1, "rgba(40,90,90,0.1)", 0, "rgba(0,0,0,0)"],
+  sea: ["interpolate", ["linear"], ["elevation"],
+    -8000, "rgba(10,22,42,0.6)", -3000, "rgba(12,26,46,0.55)", -1500, "rgba(14,32,52,0.42)",
+    -400, "rgba(20,48,64,0.2)", -80, "rgba(20,48,64,0)", 0, "rgba(0,0,0,0)"],
+  shade: { "hillshade-method": "multidirectional",
+    "hillshade-illumination-direction": [315, 270, 0, 225], "hillshade-illumination-altitude": [40, 35, 35, 50],
+    "hillshade-highlight-color": ["rgba(240,236,222,0.1)", "rgba(240,236,222,0.04)", "rgba(240,236,222,0.04)", "rgba(240,236,222,0.02)"],
+    "hillshade-shadow-color": ["rgba(18,24,14,0.78)", "rgba(18,24,14,0.42)", "rgba(18,24,14,0.42)", "rgba(18,24,14,0.2)"],
+    "hillshade-accent-color": "rgba(18,24,14,0.3)", "hillshade-exaggeration": 1, "hillshade-illumination-anchor": "map" },
+  depth: { "hillshade-method": "standard", "hillshade-illumination-direction": 315, "hillshade-illumination-anchor": "map",
+    "hillshade-highlight-color": "rgba(240,236,222,0.04)", "hillshade-shadow-color": "rgba(12,18,10,0.55)",
+    "hillshade-accent-color": "rgba(12,18,10,0)", "hillshade-exaggeration": 0.6 },
+};
+var OSM_SOURCE = { type: "vector", url: "https://tiles.openfreemap.org/planet",
+  attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenStreetMap contributors' };
+var TERRAIN_SOURCE = { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+  encoding: "terrarium", tileSize: 256, maxzoom: 12,
+  attribution: '<a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>' };
+var RELIEF_SOURCE = { type: "raster-dem", tiles: ["https://tiles.mapterhorn.com/{z}/{x}/{y}.webp"],
+  encoding: "terrarium", tileSize: 512, maxzoom: 12,
+  attribution: '<a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">© Mapterhorn</a>' };
+var BOUNDARIES = { type: "geojson", data: ROOT + "data/boundaries.geojson", promoteId: "iso3" };
+var WORLD = { type: "geojson", data: { type: "Feature", properties: {},
+  geometry: { type: "Polygon", coordinates: [[[-180, -85.06], [180, -85.06], [180, 85.06], [-180, 85.06], [-180, -85.06]]] } } };
+
+var HELL = {
+  sheet: "#1E080B",
+  ground: ["interpolate", ["linear"], ["elevation"],
+    -8000, "#110407", -5000, "#18060A", -3000, "#20070C", -1500, "#2A0A0F", -500, "#360C11",
+    -120, "#481116", -20, "#57151A", -1, "#5F181D",
+    0, "#131215", 200, "#151215", 600, "#1A1214", 1200, "#1F1416", 2000, "#241418",
+    3000, "#2B151A", 4200, "#33161C", 5600, "#3B171E"],
+  shade: { "hillshade-method": "multidirectional",
+    "hillshade-illumination-direction": [315, 270, 0, 225], "hillshade-illumination-altitude": [40, 35, 35, 50],
+    "hillshade-highlight-color": ["rgba(150,164,186,0.2)", "rgba(150,164,186,0.08)", "rgba(150,164,186,0.08)", "rgba(150,164,186,0.04)"],
+    "hillshade-shadow-color": ["rgba(0,0,0,0.8)", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.25)"],
+    "hillshade-accent-color": "rgba(0,0,0,0.3)", "hillshade-exaggeration": 1, "hillshade-illumination-anchor": "map" },
+  coast: "#521419", lake: "#3A0C11", lakeEdge: "#5E171C", river: "#9C252B", riverGlow: "#6A1318",
+  grave: "#561519", graveEdge: "#74202A", town: "#1C1719", townWork: "#221C1E",
+  road: ["#2B1C1E", "#3A2124", "#4C2529"], rail: "#3A3034", building: "#201B1D",
+  border: "rgba(170,58,62,0.32)",
+};
+var WOOD = {
+  sheet: "#1E3326",
+  source: "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg",
+  sourceMaxzoom: 14,
+  attribution: '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless - https://s2maps.eu</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)',
+  greens: [[0, "#10221A"], [0.2, "#183320"], [0.4, "#25482A"], [0.6, "#3D6230"], [0.78, "#6B8638"], [0.9, "#A2A253"], [1, "#D6C67E"]],
+  earths: [[0, "#2E2116"], [0.25, "#5A4027"], [0.5, "#8A6639"], [0.75, "#B38C53"], [1, "#DCC08A"]],
+  waters: [[0, "#24414A"], [0.35, "#2F5054"], [0.65, "#4C7068"], [1, "#93A88A"]],
+  snow: "#EDE4CC", paper: "#F1E6C8",
+  sea: ["interpolate", ["linear"], ["elevation"],
+    -8000, "#1C3A46", -4000, "#24464E", -1500, "#2C5254", -400, "#3A6260", -60, "#4F7568", -1, "#5E806C", 0, "rgba(0,0,0,0)"],
+  seaOpacity: 0.35,
+  mist: ["interpolate", ["linear"], ["elevation"],
+    -1, "rgba(234,220,170,0)", 0, "rgba(234,220,170,0.16)", 300, "rgba(234,220,170,0.1)", 1000, "rgba(234,220,170,0)"],
+  shade: { "hillshade-method": "multidirectional",
+    "hillshade-illumination-direction": [225, 270, 180, 0], "hillshade-illumination-altitude": [24, 32, 32, 55],
+    "hillshade-highlight-color": ["rgba(250,222,150,0.36)", "rgba(250,222,150,0.14)", "rgba(250,222,150,0.1)", "rgba(250,222,150,0.04)"],
+    "hillshade-shadow-color": ["rgba(10,30,28,0.46)", "rgba(10,30,28,0.24)", "rgba(10,30,28,0.18)", "rgba(10,30,28,0.1)"],
+    "hillshade-accent-color": "rgba(10,30,28,0.22)", "hillshade-exaggeration": 1, "hillshade-illumination-anchor": "map" },
+  lake: "#2F5054", lakeOpacity: 0.35, river: "#6E8C7C", town: "#8A7556", townWork: "#7A684D",
+  road: ["#6A5840", "#5C4C37", "#4E402E"], rail: "#3A3024", building: "#8A7558",
+  border: "rgba(30,22,12,0.45)",
+  brushes: [
+    { sp: 9, len: [15, 25], w: [6, 9], a: [0.5, 0.78], detail: 0, often: 1 },
+    { sp: 6, len: [8, 14], w: [3, 5], a: [0.5, 0.8], detail: 2.5, often: 0.35 },
+    { sp: 4, len: [4, 7], w: [1.6, 2.6], a: [0.5, 0.85], detail: 5, often: 0.08 },
+  ],
+  margin: 32, lightReach: 10, lift: 0.1,
+  photo: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  photoAttribution: "Imagery © Esri, Maxar",
+  photoFrom: 15.5, photoFull: 16.5, photoGrade: 0.35,
+};
+var NIGHT = {
+  tiles: "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png",
+  ramp: [[0, "#02040C"], [14, "#050918"], [34, "#0B1430"], [62, "#17295A"], [100, "#2E5390"],
+         [145, "#5E8DC2"], [190, "#A5C7E2"], [230, "#DCE8F0"], [255, "#F1F4F6"]],
+  sheet: "#02040C",
+  shade: { "hillshade-method": "multidirectional",
+    "hillshade-illumination-direction": [315, 270, 0, 225], "hillshade-illumination-altitude": [35, 30, 30, 45],
+    "hillshade-highlight-color": ["rgba(170,196,230,0.12)", "rgba(170,196,230,0.05)", "rgba(170,196,230,0.05)", "rgba(170,196,230,0.03)"],
+    "hillshade-shadow-color": ["rgba(0,1,6,0.45)", "rgba(0,1,6,0.25)", "rgba(0,1,6,0.25)", "rgba(0,1,6,0.15)"],
+    "hillshade-accent-color": "rgba(0,1,6,0.15)", "hillshade-exaggeration": 0.8, "hillshade-illumination-anchor": "map" },
+  road: ["rgba(150,186,222,0.30)", "rgba(170,202,232,0.45)", "rgba(206,226,240,0.70)"], roadGlow: "#2D5C96",
+  seaGlow: ["interpolate", ["linear"], ["elevation"],
+    -9000, "rgba(31,79,126,0)", -150, "rgba(31,79,126,0)", -60, "rgba(31,79,126,0.28)", -15, "rgba(31,79,126,0.55)",
+    -3, "rgba(74,154,182,0.85)", 0, "rgba(74,154,182,0)", 9000, "rgba(74,154,182,0)"],
+  border: "rgba(120,140,196,0.32)",
+  attribution: '<a href="https://earthobservatory.nasa.gov/features/NightLights" target="_blank" rel="noopener">NASA Black Marble 2016</a> via GIBS',
+};
+// Place names in each basemap's own type (Culprits rounds 163h, 165b, 167p).
+var NAMES = {
+  atlas: { font: { caps: ["IMFellEnglishSC-Regular"], regular: ["IMFellEnglish-Regular"], italic: ["IMFellEnglish-Italic"], bold: ["IMFellEnglish-Regular"] },
+    colour: { country: "#E6DAC0", state: "#CFC3A8", city: "#EEE5D0", town: "#DCD2BC", minor: "#C9C0AC", water: "#A8CFCB", peak: "#C9C0AC" },
+    halo: "rgba(14,22,22,0.82)", haloWater: "rgba(10,26,30,0.8)", blur: 0.6, hw: function () { return 1.3; },
+    sp: { ocean: 0.18, water: 0.06, river: 0.08, state: 0.12, country: 0.24 },
+    op: function () { return ["interpolate", ["linear"], ["zoom"], PLATE.fadeIn, 0, PLATE.fadeOut, 1]; } },
+  satellite: { font: { caps: ["BarlowSemiCondensed-Medium"], regular: ["BarlowSemiCondensed-Regular"], italic: ["BarlowSemiCondensed-Italic"], bold: ["BarlowSemiCondensed-Medium"] },
+    colour: { country: "#E2E5E4", state: "#C4CACB", city: "#E8EAE8", town: "#CDD1D0", minor: "#B5BBBC", water: "#A9C4D2", peak: "#B5BBBC" },
+    halo: "rgba(10,12,14,0.8)", haloWater: "rgba(8,16,24,0.78)", blur: 0.6, hw: function () { return 1.2; },
+    sp: { ocean: 0.3, water: 0.06, river: 0.08, state: 0.12, country: 0.36 }, op: function () { return 0.95; } },
+};
+var HW_OWN = { ocean: 1, water: 1, river: 1, road: 1.2, peak: 1.1, village: 1.2, town: 1.2, state: 1, city: 1.3, country: 1.3 };
+var SP_OWN = { ocean: 0.22, water: 0.08, river: 0.1, state: 0.15, country: 0.26 };
+var OP_OWN = function (p) { return p === "state" ? 0.9 : undefined; };
+var GARAMOND = { regular: ["EBGaramond-Regular"], bold: ["EBGaramond-SemiBold"], italic: ["EBGaramond-Italic"], caps: ["EBGaramond-SemiBold"] };
+NAMES.hell = { font: GARAMOND, blur: 0.6, hw: function (p) { return HW_OWN[p]; }, sp: SP_OWN, op: OP_OWN,
+  colour: { country: "#A9504C", state: "#8C4A47", city: "#CDBDB4", town: "#B4A39B", minor: "#9A8B85", water: "#B0605F", peak: "#958680" },
+  halo: "rgba(8,4,5,0.85)", haloWater: "rgba(24,6,9,0.8)" };
+NAMES.wood = { font: GARAMOND, blur: 0.8, hw: function (p) { return HW_OWN[p]; }, sp: SP_OWN, op: OP_OWN,
+  colour: { country: "#E6D8AE", state: "#D2C49C", city: "#F0E6C8", town: "#E0D4B2", minor: "#CBBF9E", water: "#C3D4C4", peak: "#D4C8A2" },
+  halo: "rgba(14,30,18,0.78)", haloWater: "rgba(12,34,36,0.78)" };
+
+/* ---------- PNG writer (stored, uncompressed), as in Culprits ---------- */
+var PNG_CRC = (function () {
+  var t = new Uint32Array(256);
+  for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function pngCrc(b, a, e) { let c = 0xFFFFFFFF; for (let i = a; i < e; i++) c = PNG_CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function rawPng(rgba, w, h) {
+  const row = w * 4 + 1, raw = row * h, blocks = Math.ceil(raw / 65535);
+  const zlen = 2 + raw + blocks * 5 + 4;
+  const out = new Uint8Array(8 + 25 + (12 + zlen) + 12);
+  const dv = new DataView(out.buffer);
+  out.set([137, 80, 78, 71, 13, 10, 26, 10], 0);
+  let o = 8;
+  const chunk = (type, len, fill) => {
+    dv.setUint32(o, len); o += 4;
+    const start = o;
+    for (let i = 0; i < 4; i++) out[start + i] = type.charCodeAt(i);
+    fill(start + 4); o = start + 4 + len;
+    dv.setUint32(o, pngCrc(out, start, o)); o += 4;
+  };
+  chunk("IHDR", 13, (at) => { dv.setUint32(at, w); dv.setUint32(at + 4, h); out.set([8, 6, 0, 0, 0], at + 8); });
+  chunk("IDAT", zlen, (at) => {
+    let q = at;
+    out[q++] = 0x78; out[q++] = 0x01;
+    let a1 = 1, a2 = 0, left = raw, i = 0;
+    while (left > 0) {
+      const n = Math.min(65535, left);
+      left -= n;
+      out[q++] = left === 0 ? 1 : 0; out[q++] = n & 255; out[q++] = n >> 8; out[q++] = ~n & 255; out[q++] = (~n >> 8) & 255;
+      for (let k = 0; k < n; k++, i++) {
+        const y = (i / row) | 0, x = i - y * row;
+        const v = x === 0 ? 0 : rgba[y * w * 4 + x - 1];
+        out[q++] = v;
+        a1 = (a1 + v) % 65521; a2 = (a2 + a1) % 65521;
+      }
+    }
+    dv.setUint32(q, ((a2 << 16) | a1) >>> 0);
+  });
+  chunk("IEND", 0, () => {});
+  return out.buffer;
+}
+function canvas2d(w, h) {
+  const cv = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h });
+  return cv.getContext("2d", { willReadFrequently: true });
+}
+
+/* ---------- the painted plate (Atlas), cut into map squares ---------- */
+let plateBitmap = null;
+const plateMerc = (lat) => (1 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / Math.PI) / 2;
+async function platePiece(z, x, y) {
+  if (!plateBitmap) {
+    plateBitmap = fetch(PLATE.url).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.blob(); }).then((b) => createImageBitmap(b));
+    plateBitmap.catch(() => { plateBitmap = null; });
+  }
+  const img = await plateBitmap;
+  const n = Math.pow(2, z), top = plateMerc(PLATE.top), bot = plateMerc(PLATE.bottom);
+  const ctx = canvas2d(256, 256);
+  const y0 = y / n, y1 = (y + 1) / n;
+  const a = Math.max(y0, top), b = Math.min(y1, bot);
+  if (b > a) {
+    const sy = (a - top) / (bot - top) * img.height, sh = (b - a) / (bot - top) * img.height;
+    const dy = (a - y0) * n * 256, dh = (b - a) * n * 256;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, x / n * img.width, sy, img.width / n, sh, 0, dy, 256, dh);
+  }
+  return rawPng(ctx.getImageData(0, 0, 256, 256).data, 256, 256);
+}
+
+/* ---------- the Atlas's colour washes, a WebGL layer (Culprits atlasWashes) ---------- */
+function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+function atlasWashPasses(z) {
+  const t = z <= 6 ? 1 : z >= 13 ? 0.45 : 1 - (z - 6) * (0.55 / 7), sea = z <= 6 ? 1 : 0.7;
+  const passes = [];
+  const aSea = ATLAS_TUNE.sea * sea;
+  passes.push({ mode: "screen", rgb: hexRgb("#0f3b52").map((c) => c * aSea) });
+  const aG = ATLAS_TUNE.green * t;
+  passes.push({ mode: "multiply", rgb: hexRgb("#5f8f3a").map((c) => 1 - aG * (1 - (c < .5 ? .5 + c : 1))) });
+  const aW = ATLAS_TUNE.warm * t, warm = hexRgb("#f0c073");
+  passes.push({ mode: "gain", rgb: warm.map((c) => c > .5 ? aW * (2 * c - 1) : 0) });
+  passes.push({ mode: "multiply", rgb: warm.map((c) => c < .5 ? 1 - aW * (1 - 2 * c) : 1) });
+  return passes;
+}
+function washLayer(state) {
+  return {
+    id: "atlas-washes", type: "custom", renderingMode: "2d",
+    onAdd(m, gl) {
+      this.map = m; this.programs = new Map();
+      const v = [], cols = 96, rows = 64;
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        const x0 = i / cols, x1 = (i + 1) / cols, y0 = j / rows, y1 = (j + 1) / rows;
+        v.push(x0, y0, x1, y0, x0, y1, x1, y0, x1, y1, x0, y1);
+      }
+      this.mesh = new Float32Array(v);
+      this.buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+      gl.bufferData(gl.ARRAY_BUFFER, this.mesh, gl.STATIC_DRAW);
+    },
+    program(gl, sd) {
+      if (this.programs.has(sd.variantName)) return this.programs.get(sd.variantName);
+      const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o);
+        if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      const p = gl.createProgram();
+      gl.attachShader(p, sh(gl.VERTEX_SHADER, `#version 300 es\n${sd.vertexShaderPrelude}\n${sd.define}\nin vec2 a_pos;\nvoid main() { gl_Position = projectTile(a_pos); }`));
+      gl.attachShader(p, sh(gl.FRAGMENT_SHADER, "#version 300 es\nprecision mediump float;\nuniform vec3 c;\nout vec4 colour;\nvoid main() { colour = vec4(c, 1.0); }"));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const u = (n) => gl.getUniformLocation(p, n);
+      const prog = { p, aPos: gl.getAttribLocation(p, "a_pos"), uCol: u("c"), uMatrix: u("u_projection_matrix"),
+        uFallback: u("u_projection_fallback_matrix"), uTile: u("u_projection_tile_mercator_coords"),
+        uClip: u("u_projection_clipping_plane"), uTransition: u("u_projection_transition") };
+      this.programs.set(sd.variantName, prog);
+      return prog;
+    },
+    render(gl, o) {
+      // Culprits draws these on every imagery basemap; only on the Atlas do they
+      // show (Jurassic has no passes, the others cover them with an opaque sheet).
+      if (this.failed || state.kind !== "atlas" || !o || !o.shaderData) return;
+      let prog;
+      try { prog = this.program(gl, o.shaderData); } catch (e) { this.failed = true; console.warn("[basemaps] atlas washes unavailable:", e.message || e); return; }
+      if (gl.bindVertexArray) gl.bindVertexArray(null);
+      gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE);
+      gl.useProgram(prog.p);
+      const d = o.defaultProjectionData;
+      if (prog.uMatrix) gl.uniformMatrix4fv(prog.uMatrix, false, d.mainMatrix);
+      if (prog.uFallback) gl.uniformMatrix4fv(prog.uFallback, false, d.fallbackMatrix);
+      if (prog.uTile) gl.uniform4f(prog.uTile, ...d.tileMercatorCoords);
+      if (prog.uClip) gl.uniform4f(prog.uClip, ...d.clippingPlane);
+      if (prog.uTransition) gl.uniform1f(prog.uTransition, d.projectionTransition);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+      gl.enableVertexAttribArray(prog.aPos);
+      gl.vertexAttribPointer(prog.aPos, 2, gl.FLOAT, false, 0, 0);
+      gl.enable(gl.BLEND);
+      const func = { screen: [gl.ONE, gl.ONE_MINUS_SRC_COLOR], multiply: [gl.ZERO, gl.SRC_COLOR], gain: [gl.DST_COLOR, gl.ONE] };
+      for (const pass of atlasWashPasses(this.map.getZoom())) {
+        const f = func[pass.mode];
+        gl.blendFuncSeparate(f[0], f[1], gl.ZERO, gl.ONE);
+        gl.uniform3f(prog.uCol, pass.rgb[0], pass.rgb[1], pass.rgb[2]);
+        gl.drawArrays(gl.TRIANGLES, 0, this.mesh.length / 2);
+      }
+    },
+  };
+}
+
+/* ---------- Woodlands: the Earth re-painted in watercolour and brushstrokes ---------- */
+function woodHex(h) { return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+function woodRamp(stops) {
+  const s = stops.map(([t, c]) => [t, woodHex(c)]);
+  return (t) => {
+    if (t <= s[0][0]) return s[0][1];
+    for (let i = 1; i < s.length; i++) if (t <= s[i][0]) {
+      const u = (t - s[i - 1][0]) / (s[i][0] - s[i - 1][0]), a = s[i - 1][1], b = s[i][1];
+      return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+    }
+    return s[s.length - 1][1];
+  };
+}
+function woodGrain(x, y) {
+  const h = (i, j) => (Math.imul(Math.imul(i, 374761393) ^ Math.imul(j, 668265263), 1274126177) >>> 0) / 4294967296;
+  const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j;
+  const a = h(i, j) + (h(i + 1, j) - h(i, j)) * fx, b = h(i, j + 1) + (h(i + 1, j + 1) - h(i, j + 1)) * fx;
+  return a + (b - a) * fy;
+}
+function woodPaintPixels(data, w, h, gx0, gy0, soft) {
+  gx0 = gx0 || 0; gy0 = gy0 || 0; soft = Math.max(1, Math.min(4, soft || 1));
+  const greens = woodRamp(WOOD.greens), earths = woodRamp(WOOD.earths), waters = woodRamp(WOOD.waters), snow = woodHex(WOOD.snow), paper = woodHex(WOOD.paper);
+  const n = w * h, W = w + 1;
+  const sat = (A) => { const S = new Float64Array(W * (h + 1)); for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += A[y * w + x]; S[(y + 1) * W + x + 1] = S[y * W + x + 1] + row; } } return S; };
+  const blur = (A, r) => {
+    r = Math.round(r);
+    if (r < 1) return A;
+    let cur = A;
+    for (let pass = 0; pass < 2; pass++) {
+      const S = sat(cur), out = new Float32Array(n);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - r), x1 = Math.min(w - 1, x + r), y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r);
+        out[y * w + x] = (S[(y1 + 1) * W + x1 + 1] - S[y0 * W + x1 + 1] - S[(y1 + 1) * W + x0] + S[y0 * W + x0]) / ((x1 - x0 + 1) * (y1 - y0 + 1));
+      }
+      cur = out;
+    }
+    return cur;
+  };
+  const V = new Float32Array(n), T = new Float32Array(n), K = new Uint8Array(n);
+  for (let p = 0; p < n; p++) {
+    const r = data[p * 4], g = data[p * 4 + 1], b = data[p * 4 + 2];
+    const lum = (0.3 * r + 0.59 * g + 0.11 * b) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if ((b > g + 6 && b > r + 10 && lum < 0.45) || (lum < 0.07 && b >= r)) K[p] = 1;
+    else if (lum > 0.72 && mx - mn < 28) K[p] = 2;
+    V[p] = Math.max(0, Math.min(1, ((2 * g - r - b) / 255 + 0.01) / 0.1));
+    if (K[p] === 1) T[p] = Math.max(0, Math.min(1, (lum - 0.02) / 0.35));
+    else {
+      const t = Math.min(1, Math.pow(Math.max(0, lum - 0.015) / 0.45, 0.75));
+      T[p] = Math.max(0, Math.min(1, 0.5 + (t - 0.5) * 1.15));
+    }
+  }
+  const Vs = blur(V, 3 * soft), Tp = blur(T, soft - 0.5);
+  const Tw = blur(T, WOOD.lightReach * soft), Ts = new Float32Array(n);
+  for (let p = 0; p < n; p++) Ts[p] = Math.min(Tp[p], Tw[p] + WOOD.lift);
+  const R = new Float32Array(n), G = new Float32Array(n), B = new Float32Array(n);
+  for (let p = 0; p < n; p++) {
+    let c;
+    if (K[p] === 1) c = waters(Ts[p]);
+    else if (K[p] === 2) c = snow;
+    else {
+      const v = 0.92 * Vs[p], a = greens(Ts[p]), e = earths(Ts[p]);
+      c = [e[0] + (a[0] - e[0]) * v, e[1] + (a[1] - e[1]) * v, e[2] + (a[2] - e[2]) * v];
+    }
+    R[p] = c[0]; G[p] = c[1]; B[p] = c[2];
+  }
+  const Rb = blur(R, 3 * soft), Gb = blur(G, 3 * soft), Bb = blur(B, 3 * soft);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = y * w + x, q = p * 4;
+    let r = R[p] * 0.45 + Rb[p] * 0.55, g = G[p] * 0.45 + Gb[p] * 0.55, b = B[p] * 0.45 + Bb[p] * 0.55;
+    const L = 0.3 * r + 0.59 * g + 0.11 * b;
+    const grain = 0.6 * woodGrain((gx0 + x) / 1.7, (gy0 + y) / 1.7) + 0.4 * woodGrain((gx0 + x) / 6 + 11, (gy0 + y) / 6 + 7) - 0.5;
+    const k = 1 + grain * (0.04 + 0.05 * (1 - L / 255));
+    const show = 0.03 + 0.08 * (L / 255);
+    data[q] = (r * k) + (paper[0] - r * k) * show; data[q + 1] = (g * k) + (paper[1] - g * k) * show;
+    data[q + 2] = (b * k) + (paper[2] - b * k) * show; data[q + 3] = 255;
+  }
+  return data;
+}
+function woodStrokes(painted, N, M, z, gx0, gy0) {
+  const S = 256, out = new Uint8ClampedArray(S * S * 4), n = N * N;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const p = ((y + M) * N + x + M) * 4, q = (y * S + x) * 4;
+    out[q] = painted[p]; out[q + 1] = painted[p + 1]; out[q + 2] = painted[p + 2]; out[q + 3] = 255;
+  }
+  const L = new Float32Array(n);
+  for (let p = 0; p < n; p++) L[p] = 0.3 * painted[p * 4] + 0.59 * painted[p * 4 + 1] + 0.11 * painted[p * 4 + 2];
+  const XX = new Float32Array(n), YY = new Float32Array(n), XY = new Float32Array(n);
+  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+    const i = y * N + x;
+    const gx = (L[i - N + 1] + 2 * L[i + 1] + L[i + N + 1] - L[i - N - 1] - 2 * L[i - 1] - L[i + N - 1]) / 8;
+    const gy = (L[i + N - 1] + 2 * L[i + N] + L[i + N + 1] - L[i - N - 1] - 2 * L[i - N] - L[i - N + 1]) / 8;
+    XX[i] = gx * gx; YY[i] = gy * gy; XY[i] = gx * gy;
+  }
+  const W = N + 1, sum = (A) => { const T = new Float64Array(W * W); for (let y = 0; y < N; y++) { let row = 0; for (let x = 0; x < N; x++) { row += A[y * N + x]; T[(y + 1) * W + x + 1] = T[y * W + x + 1] + row; } } return T; };
+  const SXX = sum(XX), SYY = sum(YY), SXY = sum(XY);
+  const near = (T, x, y, r) => { const x0 = Math.max(0, x - r), x1 = Math.min(N - 1, x + r), y0 = Math.max(0, y - r), y1 = Math.min(N - 1, y + r); return (T[(y1 + 1) * W + x1 + 1] - T[y0 * W + x1 + 1] - T[(y1 + 1) * W + x0] + T[y0 * W + x0]) / ((x1 - x0 + 1) * (y1 - y0 + 1)); };
+  const rand = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const CELL = 72, world = 256 * Math.pow(2, z);
+  const sx0 = gx0 + M, sy0 = gy0 + M;
+  const reach = 30;
+  const c0 = Math.floor((sx0 - reach) / CELL), c1 = Math.floor((sx0 + S + reach) / CELL);
+  const r0 = Math.floor((sy0 - reach) / CELL), r1 = Math.floor((sy0 + S + reach) / CELL);
+  WOOD.brushes.forEach((br, li) => {
+    for (let cr = r0; cr <= r1; cr++) for (let cc = c0; cc <= c1; cc++) {
+      const wc = ((cc % Math.ceil(world / CELL)) + Math.ceil(world / CELL)) % Math.ceil(world / CELL);
+      const rnd = rand(Math.imul(z + 1, 73856093) ^ Math.imul(li + 1, 2654435761) ^ Math.imul(wc + 7, 19349663) ^ Math.imul(cr + 7, 83492791));
+      for (let oy = 0; oy < CELL; oy += br.sp) for (let ox = 0; ox < CELL; ox += br.sp) {
+        const wx = cc * CELL + ox + rnd() * br.sp, wy = cr * CELL + oy + rnd() * br.sp;
+        const len = br.len[0] + rnd() * (br.len[1] - br.len[0]), wd = br.w[0] + rnd() * (br.w[1] - br.w[0]);
+        const alpha = br.a[0] + rnd() * (br.a[1] - br.a[0]), chance = rnd(), jit = rnd() - 0.5, slant = rnd() - 0.5, bend = (rnd() - 0.5) * 4;
+        const id = (rnd() * 1e9) | 0, f1 = 2 + rnd() * 1.5, ph = rnd() * 6.28, warm = rnd() - 0.5;
+        const px = Math.floor(wx - gx0), py = Math.floor(wy - gy0);
+        if (px < 1 || py < 1 || px >= N - 1 || py >= N - 1) continue;
+        const cx = wx - sx0, cy = wy - sy0;
+        const ext = len / 2 + wd / 2 + 3;
+        if (cx < -ext || cx > S + ext || cy < -ext || cy > S + ext) continue;
+        const jxx = near(SXX, px, py, 4), jyy = near(SYY, px, py, 4), jxy = near(SXY, px, py, 4);
+        const tr = jxx + jyy, detail = Math.sqrt(tr);
+        if (br.detail > 0 && detail < br.detail && chance > br.often) continue;
+        const coh = tr > 1e-6 ? Math.sqrt((jxx - jyy) * (jxx - jyy) + 4 * jxy * jxy) / tr : 0;
+        const along = 0.5 * Math.atan2(2 * jxy, jxx - jyy) + Math.PI / 2;
+        const hand = -0.55 + 0.35 * slant;
+        const k = Math.min(1, coh * Math.min(1, detail / 2));
+        const ang = Math.atan2(k * Math.sin(2 * along) + (1 - k) * Math.sin(2 * hand), k * Math.cos(2 * along) + (1 - k) * Math.cos(2 * hand)) / 2 + jit * 0.2;
+        const pi = (py * N + px) * 4, f = 1 + jit * 0.1;
+        const col = [painted[pi] * f * (1 + warm * 0.04), painted[pi + 1] * f, painted[pi + 2] * f * (1 - warm * 0.05)];
+        const ux = Math.cos(ang), uy = Math.sin(ang), h = len / 2, hw = wd / 2;
+        const i0 = Math.max(0, Math.floor(cx - ext)), i1 = Math.min(S - 1, Math.ceil(cx + ext));
+        const j0 = Math.max(0, Math.floor(cy - ext)), j1 = Math.min(S - 1, Math.ceil(cy + ext));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          const qx = i + 0.5 - cx, qy = j + 0.5 - cy, t = qx * ux + qy * uy;
+          if (t < -h || t > h) continue;
+          const tt = t / h, u = (-qx * uy + qy * ux) - bend * (tt * tt - 0.33);
+          const half = hw * (0.55 + 0.45 * Math.sqrt(1 - tt * tt));
+          if (Math.abs(u) > half) continue;
+          const bi = Math.floor((u + half) / 1.2);
+          const hb = (Math.imul(id ^ Math.imul(bi + 7, 0x9E3779B1), 0x85EBCA6B) >>> 0) / 4294967296;
+          if (Math.abs(tt) > 0.62 + 0.38 * hb) continue;
+          const edge = Math.min(1, (half - Math.abs(u)) / 1.5);
+          const bristle = 0.5 + 0.5 * hb + 0.08 * Math.sin(u * f1 + ph);
+          const a = Math.min(1, alpha * edge * bristle * (0.65 + 0.35 * (1 - Math.abs(tt))));
+          const ridge = 1 + 0.07 * (-u / (half || 1));
+          const q = (j * S + i) * 4;
+          out[q] = out[q] + (col[0] * ridge - out[q]) * a;
+          out[q + 1] = out[q + 1] + (col[1] * ridge - out[q + 1]) * a;
+          out[q + 2] = out[q + 2] + (col[2] * ridge - out[q + 2]) * a;
+        }
+      }
+    }
+  });
+  return out;
+}
+function woodWork(d) { const px = new Uint8ClampedArray(d.data); woodPaintPixels(px, d.N, d.N, d.gx0, d.gy0, d.soft); return rawPng(woodStrokes(px, d.N, d.M, d.z, d.gx0, d.gy0), 256, 256); }
+// Two helpers off the page's thread, made from a Blob; on the page if they cannot start.
+var WOOD_HELPERS = null, WOOD_JOBS = new Map(), WOOD_JOB = 0;
+function woodHelpers() {
+  if (WOOD_HELPERS !== null) return WOOD_HELPERS;
+  WOOD_HELPERS = [];
+  try {
+    const code = "var WOOD = " + JSON.stringify(WOOD) + ";\nvar PNG_CRC = new Uint32Array([" + Array.from(PNG_CRC).join(",") + "]);\n" +
+      [woodHex, woodRamp, woodGrain, woodPaintPixels, woodStrokes, pngCrc, rawPng, woodWork].map(String).join("\n") +
+      "\nonmessage = (e) => { try { const png = woodWork(e.data); postMessage({ id: e.data.id, png }, [png]); } catch (err) { postMessage({ id: e.data.id, error: String(err) }); } };";
+    const url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+    for (let i = 0; i < 2; i++) {
+      const wk = new Worker(url);
+      wk.onmessage = (e) => { const job = WOOD_JOBS.get(e.data.id); if (!job) return; WOOD_JOBS.delete(e.data.id); if (e.data.error) job.no(new Error(e.data.error)); else job.yes(e.data.png); };
+      WOOD_HELPERS.push(wk);
+    }
+  } catch (e) { WOOD_HELPERS = []; }
+  return WOOD_HELPERS;
+}
+function woodPaintJob(d) {
+  const hs = woodHelpers();
+  if (!hs.length) return Promise.resolve(woodWork(d));
+  const id = ++WOOD_JOB;
+  return new Promise((yes, no) => { WOOD_JOBS.set(id, { yes, no }); hs[id % hs.length].postMessage(Object.assign({ id }, d), [d.data]); });
+}
+var WOOD_SRC = new Map();
+function woodSourceSquare(z, x, y) {
+  const n = Math.pow(2, z);
+  if (y < 0 || y >= n) return Promise.resolve(null);
+  x = ((x % n) + n) % n;
+  const key = z + "/" + x + "/" + y;
+  let p = WOOD_SRC.get(key);
+  if (!p) {
+    const url = WOOD.source.replace("{z}", z).replace("{x}", x).replace("{y}", y);
+    p = fetch(url).then((r) => (r.ok ? r.blob() : null)).then((b) => (b ? createImageBitmap(b) : null)).then((bm) => {
+      if (!bm) return null;
+      const g = canvas2d(256, 256);
+      g.drawImage(bm, 0, 0, 256, 256);
+      return g.getImageData(0, 0, 256, 256).data;
+    }).catch(() => null);
+    WOOD_SRC.set(key, p);
+    if (WOOD_SRC.size > 96) WOOD_SRC.delete(WOOD_SRC.keys().next().value);
+  }
+  return p;
+}
+async function woodComposite(z, x, y, M) {
+  const zz = Math.min(z, WOOD.sourceMaxzoom), k = Math.pow(2, z - zz), N = 256 + 2 * M;
+  const gx0 = x * 256 - M, gy0 = y * 256 - M;
+  const a0 = Math.floor((gx0 / k - 1) / 256), a1 = Math.floor(((gx0 + N) / k + 1) / 256);
+  const b0 = Math.floor((gy0 / k - 1) / 256), b1 = Math.floor(((gy0 + N) / k + 1) / 256);
+  const got = new Map(), wait = [];
+  for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) wait.push(woodSourceSquare(zz, a, b).then((d) => got.set(a + "/" + b, d)));
+  await Promise.all(wait);
+  const lim = Math.pow(2, zz) * 256 - 1;
+  const px = (sx, sy, c) => {
+    sy = Math.max(0, Math.min(lim, sy));
+    const a = Math.floor(sx / 256), b = Math.floor(sy / 256), d = got.get(a + "/" + b);
+    if (!d) return [42, 70, 46][c];
+    return d[((sy - b * 256) * 256 + (sx - a * 256)) * 4 + c];
+  };
+  const out = new Uint8ClampedArray(N * N * 4);
+  for (let v = 0; v < N; v++) for (let u = 0; u < N; u++) {
+    const fx = (gx0 + u + 0.5) / k - 0.5, fy = (gy0 + v + 0.5) / k - 0.5;
+    const ax = Math.floor(fx), ay = Math.floor(fy), tx = fx - ax, ty = fy - ay, q = (v * N + u) * 4;
+    for (let c = 0; c < 3; c++) {
+      const top = px(ax, ay, c) * (1 - tx) + px(ax + 1, ay, c) * tx, bot = px(ax, ay + 1, c) * (1 - tx) + px(ax + 1, ay + 1, c) * tx;
+      out[q + c] = top * (1 - ty) + bot * ty;
+    }
+    out[q + 3] = 255;
+  }
+  return { data: out.buffer, N, M, z, gx0, gy0, soft: k };
+}
+function woodGradePixels(data, w, h) {
+  const greens = woodRamp(WOOD.greens), earths = woodRamp(WOOD.earths), waters = woodRamp(WOOD.waters), snow = woodHex(WOOD.snow), g0 = WOOD.photoGrade;
+  for (let p = 0, n = w * h; p < n; p++) {
+    const q = p * 4, r = data[q], g = data[q + 1], b = data[q + 2];
+    const lum = (0.3 * r + 0.59 * g + 0.11 * b) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    let c;
+    if ((b > g + 6 && b > r + 10 && lum < 0.45) || (lum < 0.07 && b >= r)) c = waters(Math.max(0, Math.min(1, (lum - 0.02) / 0.35)));
+    else if (lum > 0.72 && mx - mn < 28) c = snow;
+    else {
+      const v = 0.92 * Math.max(0, Math.min(1, ((2 * g - r - b) / 255 + 0.01) / 0.1));
+      const t0 = Math.min(1, Math.pow(Math.max(0, lum - 0.015) / 0.45, 0.75)), t = Math.max(0, Math.min(1, 0.5 + (t0 - 0.5) * 1.15));
+      const a = greens(t), e = earths(t);
+      c = [e[0] + (a[0] - e[0]) * v, e[1] + (a[1] - e[1]) * v, e[2] + (a[2] - e[2]) * v];
+    }
+    data[q] = r + (c[0] - r) * g0; data[q + 1] = g + (c[1] - g) * g0; data[q + 2] = b + (c[2] - b) * g0; data[q + 3] = 255;
+  }
+  return data;
+}
+
+/* ---------- Bioluminescent: NASA Black Marble re-coloured ---------- */
+var NIGHT_TABLE = null;
+function nightTable() {
+  const t = new Uint8Array(256 * 3), R = NIGHT.ramp;
+  for (let v = 0; v < 256; v++) {
+    let k = 0; while (k < R.length - 2 && v > R[k + 1][0]) k++;
+    const f = Math.max(0, Math.min(1, (v - R[k][0]) / (R[k + 1][0] - R[k][0]))), a = woodHex(R[k][1]), b = woodHex(R[k + 1][1]);
+    for (let i = 0; i < 3; i++) t[v * 3 + i] = Math.round(a[i] + (b[i] - a[i]) * f);
+  }
+  return t;
+}
+function nightRecolour(px, table) {
+  for (let i = 0; i < px.length; i += 4) {
+    const r = px[i], g = px[i + 1], b = px[i + 2];
+    const v = Math.round(0.5 * Math.max(r, g, b) + 0.5 * (0.3 * r + 0.59 * g + 0.11 * b));
+    px[i] = table[v * 3]; px[i + 1] = table[v * 3 + 1]; px[i + 2] = table[v * 3 + 2]; px[i + 3] = 255;
+  }
+  return px;
+}
+
+/* ---------- the custom protocols (global to MapLibre; added once) ---------- */
+function zxy(url, re) { const m = url.match(re); if (!m) throw new Error("bad square " + url); return [Number(m[1]), Number(m[2]), Number(m[3])]; }
+async function imageData(url, signal) {
+  const r = await fetch(url, signal ? { signal } : undefined);
+  if (!r.ok) throw new Error(String(r.status));
+  const bm = await createImageBitmap(await r.blob());
+  const g = canvas2d(bm.width, bm.height);
+  g.drawImage(bm, 0, 0);
+  return g.getImageData(0, 0, bm.width, bm.height);
+}
+function addProtocols() {
+  if (addProtocols.done) return;
+  addProtocols.done = true;
+  maplibregl.addProtocol("plate", async (p) => { const [z, x, y] = zxy(p.url, /^plate:\/\/(\d+)\/(\d+)\/(\d+)/); return { data: await platePiece(z, x, y) }; });
+  maplibregl.addProtocol("woodpaint", async (p) => {
+    const [z, x, y] = zxy(p.url, /^woodpaint:\/\/(\d+)\/(\d+)\/(\d+)/);
+    return { data: await woodPaintJob(await woodComposite(z, x, y, WOOD.margin)) };
+  });
+  maplibregl.addProtocol("woodphoto", async (p, ac) => {
+    const [z, x, y] = zxy(p.url, /^woodphoto:\/\/(\d+)\/(\d+)\/(\d+)/);
+    const img = await imageData(WOOD.photo.replace("{z}", z).replace("{x}", x).replace("{y}", y), ac && ac.signal);
+    return { data: rawPng(woodGradePixels(img.data, img.width, img.height), img.width, img.height) };
+  });
+  maplibregl.addProtocol("nightlights", async (p, ac) => {
+    const [z, y, x] = zxy(p.url, /^nightlights:\/\/(\d+)\/(\d+)\/(\d+)$/);
+    const img = await imageData(NIGHT.tiles.replace("{z}", z).replace("{y}", y).replace("{x}", x), ac && ac.signal);
+    if (!NIGHT_TABLE) NIGHT_TABLE = nightTable();
+    return { data: rawPng(nightRecolour(img.data, NIGHT_TABLE), img.width, img.height) };
+  });
+}
+
+/* ---------- layer stacks, as in Culprits ---------- */
+const kind = (list) => ["match", ["get", "class"], list, true, false];
+const zs = (...a) => ["interpolate", ["linear"], ["zoom"], ...a];
+const fade = (z0, z1, a) => zs(z0, 0, z1, a);
+const roadW = (z0, k0, k2) => (w) => ["interpolate", ["exponential", 1.4], ["zoom"], z0, w * k0, 10, w, 16, w * k2];
+const TOWNS = ["residential", "commercial", "industrial", "retail", "suburb", "neighbourhood"];
+const building = (c) => ({ type: "fill-extrusion", source: "osm", "source-layer": "building", minzoom: 13,
+  paint: { "fill-extrusion-color": c, "fill-extrusion-height": ["coalesce", ["get", "render_height"], 6],
+           "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": zs(13, 0, 14, .9) } });
+const T = (id, o) => Object.assign({ id }, o);
+
+function outlineLayers() {      // Standard (Culprits "outlines")
+  const road = roadW(5, .3, 6), fd = (a) => zs(3.5, 0, 6, a);
+  return [
+    T("outline-ocean", { type: "fill", source: "outline-ocean", paint: { "fill-color": "#141C1F", "fill-antialias": false } }),
+    T("outline-land", { type: "fill", source: "boundaries", paint: { "fill-color": "#202825" } }),
+    T("outline-relief", { type: "hillshade", source: "outline-dem", minzoom: 3.5,
+      paint: { "hillshade-exaggeration": .45, "hillshade-shadow-color": "#050504", "hillshade-highlight-color": "#4A4A40", "hillshade-accent-color": "#15150F" } }),
+    T("outline-water", { type: "fill", source: "osm", "source-layer": "water", minzoom: 3.5, paint: { "fill-color": "#0B1017", "fill-opacity": 1 } }),
+    T("outline-green", { type: "fill", source: "osm", "source-layer": "landcover", minzoom: 5, filter: kind(["wood", "forest", "grass", "wetland", "farmland"]),
+      paint: { "fill-color": ["match", ["get", "class"], ["wood", "forest"], "#1C2A20", "wetland", "#1B2624", "#212720"], "fill-opacity": fd(.8) } }),
+    T("outline-town", { type: "fill", source: "osm", "source-layer": "landuse", minzoom: 6, filter: kind(TOWNS),
+      paint: { "fill-color": ["match", ["get", "class"], "industrial", "#2A2826", "#262625"], "fill-opacity": fd(.9) } }),
+    T("outline-waterway", { type: "line", source: "osm", "source-layer": "waterway", minzoom: 6, paint: { "line-color": "#22323C", "line-width": road(.9) } }),
+    T("outline-rail", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 9, filter: kind(["rail", "transit"]),
+      paint: { "line-color": "#46494A", "line-width": 1, "line-dasharray": [3, 2] } }),
+    T("outline-road-minor", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 11, filter: kind(["minor", "service", "track", "street", "street_limited"]),
+      paint: { "line-color": "#34373A", "line-width": road(.45) } }),
+    T("outline-road", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 7, filter: kind(["secondary", "tertiary"]),
+      paint: { "line-color": "#44484A", "line-width": road(.6) } }),
+    T("outline-road-major", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 4, filter: kind(["motorway", "trunk", "primary"]),
+      paint: { "line-color": "#5E6264", "line-width": road(.8), "line-opacity": fd(1) } }),
+    T("outline-buildings", building("#34383A")),
+    T("outline-line", { type: "line", source: "boundaries", paint: { "line-color": "rgba(214,211,200,.17)", "line-width": zs(3, .6, 4, .9) } }),
+  ];
+}
+function satLayers() {          // Jurassic (Culprits "satellite") relief over the imagery
+  return [
+    T("sat-relief-colour", { type: "color-relief", source: "outline-dem", paint: { "color-relief-color": SAT_RELIEF.colour, "color-relief-opacity": 1 } }),
+    T("sat-relief-seabed", { type: "color-relief", source: "sea-dem", paint: { "color-relief-color": SAT_RELIEF.seabed, "color-relief-opacity": 1 } }),
+    T("sat-relief-shade", { type: "hillshade", source: "outline-dem", paint: SAT_RELIEF.shade }),
+    T("sat-relief-depth", { type: "hillshade", source: "outline-dem", paint: SAT_RELIEF.depth }),
+    T("sat-relief-sea", { type: "color-relief", source: "sea-dem", paint: { "color-relief-color": SAT_RELIEF.sea, "color-relief-opacity": 1 } }),
+  ];
+}
+function hellLayers() {
+  const road = roadW(4, .25, 6);
+  return [
+    T("outline-hell-sheet", { type: "fill", source: "world", paint: { "fill-color": HELL.sheet, "fill-antialias": false } }),
+    T("outline-hell-ground", { type: "color-relief", source: "sea-dem", paint: { "color-relief-color": HELL.ground, "color-relief-opacity": 1 } }),
+    T("outline-hell-shade", { type: "hillshade", source: "outline-dem", paint: HELL.shade }),
+    T("outline-hell-coast", { type: "fill", source: "osm", "source-layer": "water", minzoom: 7, filter: ["==", ["get", "class"], "ocean"],
+      paint: { "fill-color": HELL.coast, "fill-opacity": fade(7, 9, 1) } }),
+    T("outline-hell-lake", { type: "fill", source: "osm", "source-layer": "water", filter: ["!=", ["get", "class"], "ocean"],
+      paint: { "fill-color": HELL.lake, "fill-outline-color": HELL.lakeEdge } }),
+    T("outline-hell-town", { type: "fill", source: "osm", "source-layer": "landuse", minzoom: 6, filter: kind(TOWNS),
+      paint: { "fill-color": ["match", ["get", "class"], "industrial", HELL.townWork, HELL.town], "fill-opacity": fade(6, 8, .9) } }),
+    T("outline-hell-grave", { type: "fill", source: "osm", "source-layer": "landuse", minzoom: 9, filter: ["==", ["get", "class"], "cemetery"],
+      paint: { "fill-color": HELL.grave, "fill-outline-color": HELL.graveEdge, "fill-opacity": fade(9, 11, .8) } }),
+    T("outline-hell-river-glow", { type: "line", source: "osm", "source-layer": "waterway", minzoom: 3, filter: ["==", ["get", "class"], "river"],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": HELL.riverGlow, "line-width": road(4), "line-blur": road(3), "line-opacity": .45 } }),
+    T("outline-hell-river", { type: "line", source: "osm", "source-layer": "waterway", minzoom: 3, layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": HELL.river,
+        "line-width": ["interpolate", ["exponential", 1.4], ["zoom"], 4, ["match", ["get", "class"], "river", .25, .11],
+          10, ["match", ["get", "class"], "river", 1, .45], 16, ["match", ["get", "class"], "river", 6, 2.7]],
+        "line-opacity": zs(8, ["match", ["get", "class"], "river", .9, 0], 11, ["match", ["get", "class"], "river", .9, .7]) } }),
+    T("outline-hell-rail", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 9, filter: kind(["rail", "transit"]),
+      paint: { "line-color": HELL.rail, "line-width": 1, "line-dasharray": [3, 2] } }),
+    T("outline-hell-road-minor", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 11, filter: kind(["minor", "service", "track", "street", "street_limited"]),
+      paint: { "line-color": HELL.road[0], "line-width": road(.45) } }),
+    T("outline-hell-road", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 7, filter: kind(["secondary", "tertiary"]),
+      paint: { "line-color": HELL.road[1], "line-width": road(.6) } }),
+    T("outline-hell-road-major", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 4, filter: kind(["motorway", "trunk", "primary"]),
+      paint: { "line-color": HELL.road[2], "line-width": road(.8), "line-opacity": fade(4, 6, 1) } }),
+    T("outline-hell-buildings", building(HELL.building)),
+    T("outline-hell-border", { type: "line", source: "boundaries", paint: { "line-color": HELL.border, "line-width": zs(2, .5, 5, .9) } }),
+  ];
+}
+function woodLayers() {
+  const road = roadW(4, .25, 6);
+  return [
+    T("outline-wood-sheet", { type: "fill", source: "world", paint: { "fill-color": WOOD.sheet, "fill-antialias": false } }),
+    T("outline-wood-paint", { type: "raster", source: "outline-wood-paint", maxzoom: WOOD.photoFull + 0.5,
+      paint: { "raster-opacity": 1, "raster-fade-duration": 200, "raster-resampling": "linear" } }),
+    T("outline-wood-photo", { type: "raster", source: "outline-wood-photo", minzoom: WOOD.photoFrom,
+      paint: { "raster-opacity": zs(WOOD.photoFrom, 0, WOOD.photoFull, 1), "raster-fade-duration": 200, "raster-resampling": "linear" } }),
+    T("outline-wood-sea", { type: "color-relief", source: "sea-dem", paint: { "color-relief-color": WOOD.sea, "color-relief-opacity": WOOD.seaOpacity } }),
+    T("outline-wood-shade", { type: "hillshade", source: "outline-dem", paint: WOOD.shade }),
+    T("outline-wood-mist", { type: "color-relief", source: "sea-dem", paint: { "color-relief-color": WOOD.mist, "color-relief-opacity": 1 } }),
+    T("outline-wood-lake", { type: "fill", source: "osm", "source-layer": "water", filter: ["!=", ["get", "class"], "ocean"],
+      paint: { "fill-color": WOOD.lake, "fill-opacity": WOOD.lakeOpacity } }),
+    T("outline-wood-town", { type: "fill", source: "osm", "source-layer": "landuse", minzoom: 6, filter: kind(TOWNS),
+      paint: { "fill-color": ["match", ["get", "class"], "industrial", WOOD.townWork, WOOD.town], "fill-opacity": fade(6, 8, .55) } }),
+    T("outline-wood-river", { type: "line", source: "osm", "source-layer": "waterway", minzoom: 3, layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": WOOD.river, "line-blur": .6,
+        "line-width": ["interpolate", ["exponential", 1.4], ["zoom"], 4, ["match", ["get", "class"], "river", .35, .12],
+          10, ["match", ["get", "class"], "river", 1.2, .5], 16, ["match", ["get", "class"], "river", 6, 2.7]],
+        "line-opacity": zs(8, ["match", ["get", "class"], "river", .85, 0], 11, ["match", ["get", "class"], "river", .85, .65]) } }),
+    T("outline-wood-rail", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 9, filter: kind(["rail", "transit"]),
+      paint: { "line-color": WOOD.rail, "line-width": 1, "line-dasharray": [3, 2] } }),
+    T("outline-wood-road-minor", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 11, filter: kind(["minor", "service", "track", "street", "street_limited"]),
+      paint: { "line-color": WOOD.road[0], "line-width": road(.45) } }),
+    T("outline-wood-road", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 7, filter: kind(["secondary", "tertiary"]),
+      paint: { "line-color": WOOD.road[1], "line-width": road(.6) } }),
+    T("outline-wood-road-major", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 4, filter: kind(["motorway", "trunk", "primary"]),
+      paint: { "line-color": WOOD.road[2], "line-width": road(.8), "line-opacity": fade(4, 6, .8) } }),
+    T("outline-wood-buildings", building(WOOD.building)),
+    T("outline-wood-border", { type: "line", source: "boundaries", paint: { "line-color": WOOD.border, "line-width": zs(2, .5, 5, .9) } }),
+  ];
+}
+function nightLayers() {
+  const road = roadW(6, .3, 5);
+  return [
+    T("outline-night-sheet", { type: "fill", source: "world", paint: { "fill-color": NIGHT.sheet, "fill-antialias": false } }),
+    T("outline-night-lights", { type: "raster", source: "outline-night-lights", paint: { "raster-fade-duration": 200, "raster-resampling": "linear" } }),
+    T("outline-night-shade", { type: "hillshade", source: "outline-dem", paint: NIGHT.shade }),
+    T("outline-night-sea-glow", { type: "color-relief", source: "sea-dem", paint: { "color-relief-color": NIGHT.seaGlow, "color-relief-opacity": 1 } }),
+    T("outline-night-road-glow", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 7, filter: kind(["motorway", "trunk", "primary"]),
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": NIGHT.roadGlow, "line-width": road(3), "line-blur": road(2.5), "line-opacity": fade(7, 10, .35) } }),
+    T("outline-night-road-minor", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 11, filter: kind(["minor", "service", "street", "street_limited"]),
+      paint: { "line-color": NIGHT.road[0], "line-width": road(.4), "line-opacity": fade(11, 13, 1) } }),
+    T("outline-night-road", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 9, filter: kind(["secondary", "tertiary"]),
+      paint: { "line-color": NIGHT.road[1], "line-width": road(.5), "line-opacity": fade(9, 11, 1) } }),
+    T("outline-night-road-major", { type: "line", source: "osm", "source-layer": "transportation", minzoom: 7, filter: kind(["motorway", "trunk", "primary"]),
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": NIGHT.road[2], "line-width": road(.6), "line-opacity": fade(7, 9, 1) } }),
+    T("outline-night-border", { type: "line", source: "boundaries", paint: { "line-color": NIGHT.border, "line-width": zs(2, .4, 6, .8) } }),
+  ];
+}
+// OpenFreeMap's place, water, river, road and peak names in a basemap's own type.
+function nameLayers(k) {
+  const t = NAMES[k], nm = ["coalesce", ["get", "name_en"], ["get", "name:latin"], ["get", "name"]];
+  const L = (p, o, c, water, layout) => {
+    const paint = { "text-color": t.colour[c], "text-halo-color": water ? t.haloWater : t.halo, "text-halo-width": t.hw(p), "text-halo-blur": t.blur };
+    if (t.op(p) !== undefined) paint["text-opacity"] = t.op(p);
+    return Object.assign({ id: `outline-${k}-name-${p}`, type: "symbol", source: "osm", paint,
+      layout: Object.assign({ "text-field": nm }, layout) }, o);
+  };
+  const f = t.font, sp = t.sp;
+  return [
+    L("ocean", { "source-layer": "water_name", filter: kind(["ocean", "sea"]) }, "water", true,
+      { "text-font": f.italic, "text-size": zs(1, 11, 6, 16), "text-letter-spacing": sp.ocean, "text-max-width": 6 }),
+    L("water", { "source-layer": "water_name", minzoom: 5, filter: ["!", kind(["ocean", "sea"])] }, "water", true,
+      { "text-font": f.italic, "text-size": zs(5, 11, 14, 14), "text-letter-spacing": sp.water, "text-max-width": 7 }),
+    L("river", { "source-layer": "waterway", minzoom: 9 }, "water", true,
+      { "text-font": f.italic, "text-size": zs(9, 11, 15, 14), "symbol-placement": "line", "text-letter-spacing": sp.river }),
+    L("road", { "source-layer": "transportation_name", minzoom: 13 }, "minor", false,
+      { "text-font": f.regular, "text-size": zs(13, 11, 17, 14), "symbol-placement": "line" }),
+    L("peak", { "source-layer": "mountain_peak", minzoom: 9 }, "peak", false, { "text-font": f.italic, "text-size": 12, "text-max-width": 7 }),
+    L("village", { "source-layer": "place", minzoom: 11, filter: kind(["village", "hamlet", "suburb", "neighbourhood", "quarter"]) }, "minor", false,
+      { "text-font": f.regular, "text-size": zs(11, 11, 16, 14), "text-max-width": 7 }),
+    L("town", { "source-layer": "place", minzoom: 7, filter: kind(["town"]) }, "town", false,
+      { "text-font": f.regular, "text-size": zs(7, 11, 14, 16), "text-max-width": 7 }),
+    L("state", { "source-layer": "place", minzoom: 4, maxzoom: 9, filter: kind(["state", "province"]) }, "state", false,
+      { "text-font": f.italic, "text-size": zs(4, 10, 8, 13), "text-transform": "uppercase", "text-letter-spacing": sp.state, "text-max-width": 8 }),
+    L("city", { "source-layer": "place", minzoom: 3, filter: kind(["city"]) }, "city", false,
+      { "text-font": f.bold, "text-size": zs(3, 11, 8, 15, 14, 20), "text-max-width": 7 }),
+    L("country", { "source-layer": "place", maxzoom: 8, filter: kind(["country"]) }, "country", false,
+      { "text-font": f.caps, "text-size": zs(1, 10, 3, 13, 6, 17), "text-transform": "uppercase", "text-letter-spacing": sp.country, "text-max-width": 7 }),
+  ];
+}
+// OpenStreetMap's points of interest, on every basemap, from zoom 14 (Culprits round 166p).
+function placeLayers() {
+  const colour = ["match", ["get", "class"],
+    ["restaurant", "fast_food", "cafe", "bar", "beer", "ice_cream", "bakery", "alcohol_shop"], "#5FA8B4",
+    ["shop", "grocery", "clothing_store", "convenience", "supermarket", "jewelry", "hairdresser", "laundry", "furniture", "hardware", "mobile_phone",
+     "books", "music", "gift", "shoe", "florist", "butcher", "car", "bicycle", "electronics", "toys", "pet", "optician", "art_gallery"], "#6F93C8",
+    ["hospital", "doctors", "dentist", "pharmacy", "veterinary"], "#8FC3D6",
+    ["school", "college", "kindergarten", "library", "music_school"], "#4E8FAE",
+    ["place_of_worship", "cemetery", "grave_yard"], "#7A86B8",
+    ["bus", "railway", "fuel", "parking", "ferry_terminal", "harbor", "airport", "aerialway", "entrance", "bicycle_rental", "car_rental"], "#5B7DA6",
+    ["town_hall", "police", "fire_station", "post", "prison", "office", "embassy", "townhall", "court"], "#3F6E9A",
+    ["park", "garden", "playground", "pitch", "stadium", "swimming", "sports", "golf", "zoo", "museum", "attraction", "theatre", "cinema",
+     "monument", "castle", "viewpoint", "campsite", "information"], "#78B0A8", "#8A9AAE"];
+  return [
+    T("outline-places-dot", { type: "circle", source: "osm", "source-layer": "poi", minzoom: 14,
+      paint: { "circle-color": colour, "circle-radius": zs(14, 2.2, 18, 4.5), "circle-stroke-color": "#0B1620",
+               "circle-stroke-width": 0.8, "circle-opacity": 0.92, "circle-pitch-alignment": "map" } }),
+    T("outline-places-name", { type: "symbol", source: "osm", "source-layer": "poi", minzoom: 15.5,
+      layout: { "text-field": ["coalesce", ["get", "name_en"], ["get", "name:latin"], ["get", "name"]], "text-font": ["Jost-Regular"],
+                "text-size": zs(15.5, 10, 19, 12.5), "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 0.7,
+                "text-justify": "auto", "text-max-width": 8, "text-optional": true },
+      paint: { "text-color": "#C9D3D8", "text-halo-color": "#0B1620", "text-halo-width": 1.1, "text-halo-blur": 0.6 } }),
+  ];
+}
+
+/* ---------- attach to a Leaflet map ---------- */
+function create(container, opts) {
+  opts = opts || {};
+  if (opts.plate) PLATE.url = opts.plate;
+  addProtocols();
+  const state = { kind: null, want: opts.initial || "night", ready: false, stacks: {}, attribution: "" };
+  const map = new maplibregl.Map({
+    container: container, center: opts.center || [10, 18], zoom: opts.zoom == null ? 1.6 : opts.zoom, minZoom: 0, maxZoom: 16,
+    attributionControl: false, renderWorldCopies: false, fadeDuration: 0, dragRotate: false, pitchWithRotate: false, touchPitch: false,
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+    style: {
+      version: 8, glyphs: ROOT + "glyphs/{fontstack}/{range}.pbf", projection: { type: opts.projection || "globe" },
+      sources: {
+        world: WORLD,
+        base: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+                tileSize: 256, maxzoom: 18, attribution: "Imagery © Esri, Maxar" },
+        hillshade: { type: "raster", tiles: ["https://services.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}"],
+                     tileSize: 256, maxzoom: 16, attribution: "Hillshade © Esri" },
+        labels: { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}@2x.png?key=cb1_494p_1_eebbbfcb65bc573e54783d42"],
+                  tileSize: 256, attribution: "Labels © CARTO, © OpenStreetMap" },
+        "plate-base": { type: "raster", tiles: ["plate://{z}/{x}/{y}"], tileSize: 256, maxzoom: 3,
+                        bounds: [-180, PLATE.bottom, 180, PLATE.top] },
+      },
+      layers: [
+        // The flat Culprits map's world-sized sheet (its "world-fill").
+        { id: "world-fill", type: "fill", source: "world", paint: { "fill-color": "#0B1017" } },
+        { id: "base", type: "raster", source: "base", layout: { visibility: "none" }, paint: Object.assign({ "raster-opacity": 1 }, BASE_GRADE.atlas) },
+        { id: "hillshade", type: "raster", source: "hillshade", layout: { visibility: "none" },
+          paint: { "raster-opacity": zs(4, .18, 9, .34, 13, .46) } },
+      ],
+    },
+  });
+  map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
+
+  // Jurassic's faint vignette (Culprits #defence-hud), over the basemap's own picture.
+  const vig = document.createElement("div");
+  vig.style.cssText = "position:absolute;inset:0;pointer-events:none;display:none;z-index:1;background:radial-gradient(ellipse at center, rgba(0,0,0,0) 62%, rgba(8,7,10,.18) 100%)";
+  map.getCanvasContainer().appendChild(vig);
+  const share = (id, spec) => { if (!map.getSource(id)) map.addSource(id, Object.assign({}, spec)); };
+  const add = (layers, before) => layers.forEach((l) => map.addLayer(Object.assign({}, l, { layout: Object.assign({}, l.layout || {}, { visibility: "none" }) }), before));
+  const afterPlate = () => { const all = map.getStyle().layers, at = all.findIndex((l) => l.id === "plate-base"); return all[at + 1] && all[at + 1].id; };
+  // Each stack is added the first time it is chosen, where Culprits puts it.
+  const build = {
+    outlines() { share("boundaries", BOUNDARIES); share("osm", OSM_SOURCE); share("outline-dem", RELIEF_SOURCE); share("outline-ocean", WORLD);
+      return add(outlineLayers(), "atlas-washes"), outlineLayers(); },
+    satellite() { share("outline-dem", RELIEF_SOURCE); share("sea-dem", TERRAIN_SOURCE); return add(satLayers(), "atlas-washes"), satLayers(); },
+    hell() { share("boundaries", BOUNDARIES); share("osm", OSM_SOURCE); share("outline-dem", RELIEF_SOURCE); share("sea-dem", TERRAIN_SOURCE);
+      add(hellLayers(), afterPlate()); add(nameLayers("hell")); return hellLayers().concat(nameLayers("hell")); },
+    wood() { share("boundaries", BOUNDARIES); share("osm", OSM_SOURCE); share("outline-dem", RELIEF_SOURCE); share("sea-dem", TERRAIN_SOURCE);
+      share("outline-wood-paint", { type: "raster", tiles: ["woodpaint://{z}/{x}/{y}"], tileSize: 256, maxzoom: 18, attribution: WOOD.attribution });
+      share("outline-wood-photo", { type: "raster", tiles: ["woodphoto://{z}/{x}/{y}"], tileSize: 256, minzoom: 15, maxzoom: 18, attribution: WOOD.photoAttribution });
+      add(woodLayers(), afterPlate()); add(nameLayers("wood")); return woodLayers().concat(nameLayers("wood")); },
+    night() { share("boundaries", BOUNDARIES); share("osm", OSM_SOURCE); share("outline-dem", RELIEF_SOURCE); share("sea-dem", TERRAIN_SOURCE);
+      share("outline-night-lights", { type: "raster", tiles: ["nightlights://{z}/{y}/{x}"], tileSize: 256, maxzoom: 8, attribution: NIGHT.attribution });
+      add(nightLayers(), afterPlate()); return nightLayers(); },
+    atlas() { return []; },
+  };
+  const ids = (k) => (state.stacks[k] || (state.stacks[k] = build[k]())).map((l) => l.id);
+  const show = (id, on) => { if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none"); };
+
+  function apply(k) {
+    if (!build[k]) throw new Error("unknown basemap " + k);
+    ids(k);
+    state.kind = k;
+    for (const o of Object.keys(state.stacks)) for (const id of state.stacks[o].map((l) => l.id)) show(id, o === k);
+    show("base", k === "atlas" || k === "satellite");
+    if (k === "atlas" || k === "satellite") for (const p in BASE_GRADE[k]) map.setPaintProperty("base", p, BASE_GRADE[k][p]);
+    show("hillshade", k === "atlas");
+    show("plate-base", k === "atlas");
+    // CARTO's picture of names only where the basemap has no names of its own.
+    show("labels", k === "night" || k === "outlines");
+    for (const n of ["atlas", "satellite"]) for (const l of nameLayers(n)) show(l.id, n === k);
+    vig.style.display = k === "satellite" ? "block" : "none";
+    map.triggerRepaint();
+    attribution();
+    if (opts.onApply) opts.onApply(k);
+  }
+  function attribution() {}
+  map.on("load", () => {
+    map.addLayer(washLayer(state));
+    map.addLayer({ id: "plate-base", type: "raster", source: "plate-base", layout: { visibility: "none" },
+      paint: { "raster-opacity": zs(PLATE.fadeIn, 1, PLATE.fadeOut, 0), "raster-fade-duration": 0 } });
+    share("osm", OSM_SOURCE);
+    add(placeLayers());
+    for (const id of ["outline-places-dot", "outline-places-name"]) show(id, true);
+    map.addLayer({ id: "labels", type: "raster", source: "labels", layout: { visibility: "none" }, paint: { "raster-opacity": .92 } });
+    add(nameLayers("atlas")); add(nameLayers("satellite"));
+    state.ready = true;
+    apply(state.want);
+    if (opts.onReady) opts.onReady();
+  });
+  return {
+    set(k) { if (!build[k]) throw new Error("unknown basemap " + k); state.want = k; if (state.ready) apply(k); },
+    current() { return state.ready ? state.kind : state.want; },
+    maplibre: map,
+  };
+}
+
+
+window.CulpritsBasemaps = { list: LIST.map((x) => x.slice()), create };
+})();
+
 </script>
 <script>
 /* ===== round 9: box history, big box, On-the-map switches, sky, globe and flat views, the wire ===== */
@@ -1934,57 +2957,95 @@ initIndex();
   function cname(iso){ return (trackerData[iso]&&trackerData[iso].name)||iso; }
   window.__rep=rep;
 
-  /* ================= views: flat (Leaflet) and globe (MapLibre) ================= */
-  var view='flat', G=null, Gready=false, GLVER='5.24.0', gMarkers=[];
-  var ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
+  /* ================= views and basemaps =================
+     One MapLibre map (the Culprits basemaps, as on the Every Seat, Every Office map) carries the basemap for both views.
+     In Flat it lies under the Leaflet map and follows it; in Globe it is the map. */
+  var view='flat', G=null, Gready=false, BM=null, GLVER='5.24.0', gMarkers=[], KEYV='lamView2', KEYB='lamBase';
+  var RAWROOT='https://raw.githubusercontent.com/WelcomeToYourGalaxy/legislative-map/main/';
+  var OVER=['c-fill','c-line','fac','intl'];
   function loadGL(cb){ if(window.maplibregl)return cb(true);
-    var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://unpkg.com/maplibre-gl@'+GLVER+'/dist/maplibre-gl.css'; document.head.appendChild(l);
-    var s=document.createElement('script'); s.src='https://unpkg.com/maplibre-gl@'+GLVER+'/dist/maplibre-gl.js'; s.onload=function(){ cb(true); }; s.onerror=function(){ cb(false); }; document.head.appendChild(s); }
+    var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://cdn.jsdelivr.net/npm/maplibre-gl@'+GLVER+'/dist/maplibre-gl.css'; document.head.appendChild(l);
+    var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/maplibre-gl@'+GLVER+'/dist/maplibre-gl.js'; s.onload=function(){ cb(true); }; s.onerror=function(){ cb(false); }; document.head.appendChild(s); }
   function lit(a3){ return countryAny(a3)?(countryActive(a3)?2:1):0; }
   function gCountries(){ var fs=((window.__countries||{}).features||[]).filter(function(f){ return f.geometry; });
     return {type:'FeatureCollection',features:fs.map(function(f,i){ var a3=NUM2A3[f.id]||''; return {type:'Feature',id:i,geometry:f.geometry,properties:{a3:a3,lit:lit(a3),k:(trackerData[a3]||SUBGEO[a3])?1:0}}; })}; }
   function gIntl(){ return {type:'FeatureCollection',features:window.intlOn===false?[]:internationalBodies.map(function(b,i){ return (typeof b.lat==='number'&&vis(b.trackers).length)?{type:'Feature',geometry:{type:'Point',coordinates:[b.lng,b.lat]},properties:{i:i}}:null; }).filter(Boolean)}; }
   function gFac(){ var pts=[]; try{ pts=_buildFacPts()||[]; }catch(e){} return {type:'FeatureCollection',features:pts.map(function(p,i){ return {type:'Feature',geometry:{type:'Point',coordinates:[p.lo,p.la]},properties:{i:i,k:p.k}}; })}; }
   function facFilter(){ return ['in',['get','k'],['literal',Object.keys(facActive).filter(function(k){ return facActive[k]; })]]; }
-  function gSync(){ if(!Gready)return; var acc=DMAP[domain].accent;
+  function gSync(){ if(!Gready||view!=='globe')return; var acc=DMAP[domain].accent;
     G.getSource('countries').setData(gCountries()); G.getSource('intl').setData(gIntl());
     G.setPaintProperty('c-fill','fill-color',['match',['get','lit'],2,acc,1,'#c79a4a','rgba(200,210,230,0.5)']);
     G.setPaintProperty('c-line','line-color',['match',['get','lit'],2,acc,1,'#c79a4a','rgba(200,210,230,0.5)']);
     if(G.getLayer('fac'))G.setFilter('fac',facFilter()); }
-  window.__globeFac=function(){ if(Gready&&G.getSource('fac')){ G.getSource('fac').setData(gFac()); G.setFilter('fac',facFilter()); } };
-  function initGlobe(){ var c=map.getCenter();
-    G=new maplibregl.Map({container:'globe',center:[c.lng,c.lat],zoom:Math.max(1.3,map.getZoom()-1.2),minZoom:0.8,maxZoom:13,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:{compact:true},
-      style:{version:8,projection:{type:'globe'},
-        sources:{sat:{type:'raster',tiles:[ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,attribution:'Satellite: &copy; Esri, Maxar | Data: Verified public sources'},
-                 ref:{type:'raster',tiles:[ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18}},
-        layers:[{id:'ocean',type:'background',paint:{'background-color':'#0b1626'}},{id:'sat',type:'raster',source:'sat'},{id:'ref',type:'raster',source:'ref',paint:{'raster-opacity':0.6}}]}});
-    window.__globe=G; if(window.innerWidth>900)G.setPadding({left:300,right:280,top:50,bottom:0});
-    G.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-left');
-    G.on('load',function(){
-      G.addSource('countries',{type:'geojson',data:gCountries()}); G.addSource('intl',{type:'geojson',data:gIntl()}); G.addSource('fac',{type:'geojson',data:gFac()});
-      G.addLayer({id:'c-fill',type:'fill',source:'countries',paint:{'fill-color':'#4a8fe7','fill-opacity':['match',['get','lit'],0,0.05,0.35]}});
-      G.addLayer({id:'c-line',type:'line',source:'countries',paint:{'line-color':'#4a8fe7','line-width':['match',['get','lit'],0,0.5,1.4],'line-opacity':['match',['get','lit'],0,0.3,0.9]}});
-      G.addLayer({id:'fac',type:'circle',source:'fac',minzoom:2.5,paint:{'circle-radius':['interpolate',['linear'],['zoom'],2.5,1.1,6,2.4,10,4.5],
-        'circle-color':['match',['get','k'],'pl',FACCOL.pl,'th',FACCOL.th,'au',FACCOL.au,'el',FACCOL.el,'om',FACCOL.om,'co',FACCOL.co,'#8aa0c8'],'circle-stroke-color':'rgba(255,255,255,.8)','circle-stroke-width':['interpolate',['linear'],['zoom'],5,0,8,1]}});
-      G.addLayer({id:'intl',type:'circle',source:'intl',paint:{'circle-radius':8,'circle-color':'#e6a830','circle-stroke-color':'#ffd966','circle-stroke-width':2}});
-      Gready=true; gSync(); wirePins();
-      G.on('click',function(e){ var hit=G.queryRenderedFeatures(e.point,{layers:['intl','fac','c-fill']}); var f=hit[0];
-        if(!f){ try{ gbToWorld(); }catch(x){} return; }
-        if(f.layer.id==='intl'){ var b=internationalBodies[f.properties.i]; showInfoPanel(popHTML(b.name,vis(b.trackers),'intl','<span class="intl-badge">International</span>')); return; }
-        if(f.layer.id==='fac'){ var p=_buildFacPts()[f.properties.i]; if(p)new maplibregl.Popup({maxWidth:'270px'}).setLngLat([p.lo,p.la]).setHTML(_facPop(p)).addTo(G); return; }
-        var a3=f.properties.a3, src=null; ((window.__countries||{}).features||[]).forEach(function(x){ if(!src&&NUM2A3[x.id]===a3)src=x; }); if(!src)return;
-        try{ if(gbNav&&gbNav.iso&&gbNav.iso!==a3)gbClear(), gbNav=null, gbStack=[]; }catch(x){}
-        window.__baseClick(src,L.latLng(e.lngLat.lat,e.lngLat.lng));
-        var r=rep(a3); if(r)G.flyTo({center:r,zoom:Math.max(G.getZoom(),2.6),duration:900}); });
-      ['intl','fac','c-fill'].forEach(function(id){ G.on('mouseenter',id,function(){ G.getCanvas().style.cursor='pointer'; }); G.on('mouseleave',id,function(){ G.getCanvas().style.cursor=''; }); });
-    }); }
+  window.__globeFac=function(){ if(Gready&&view==='globe'&&G.getSource('fac')){ G.getSource('fac').setData(gFac()); G.setFilter('fac',facFilter()); } };
+
+  /* the note under the Globe and Flat buttons: shown for a few seconds, and closed by a click */
+  var noteEl=$('viewNote'), GLOBE_NOTE=noteEl?noteEl.textContent:'', noteT=null;
+  function hideNote(){ clearTimeout(noteT); if(noteEl)noteEl.classList.remove('show'); }
+  function note(t,ms){ if(!noteEl)return; noteEl.textContent=t; noteEl.title='Click to close'; noteEl.classList.add('show'); clearTimeout(noteT); noteT=setTimeout(hideNote,ms||7000); }
+  if(noteEl)noteEl.addEventListener('click',hideNote);
+
+  /* in Flat the basemap copies the Leaflet map's camera (Leaflet zoom z is MapLibre zoom z-1) */
+  function flatCam(){ if(!G||view!=='flat')return; var c=map.getCenter(); G.jumpTo({center:[c.lng,c.lat],zoom:map.getZoom()-1}); }
+  window.addEventListener('resize',function(){ if(G&&view==='globe')try{ G.setPadding(pad()); }catch(e){} });
+  map.on('move',flatCam); map.on('zoom',flatCam); map.on('resize',function(){ setTimeout(function(){ if(G){ try{ G.resize(); }catch(e){} flatCam(); } },0); });
+  map.on('zoomanim',function(e){ if(!G||view!=='flat')return; try{ G.easeTo({center:[e.center.lng,e.center.lat],zoom:e.zoom-1,duration:250,easing:function(t){ return 1-Math.pow(1-t,3); }}); }catch(x){} });
+  /* the open part of the screen between the boxes, so the globe sits in it and not behind them */
+  function pad(){ var W=window.innerWidth, Lp=0, Rp=0; if(W<=900)return {left:0,right:0,top:0,bottom:0};
+    ['sidebar','wirePanel'].forEach(function(id){ var e=$(id); if(!e)return; var r=e.getBoundingClientRect(); if(r.width&&r.height>200&&r.left<W*0.5)Lp=Math.max(Lp,r.right+10); });
+    var rb=$('rightbar'); if(rb){ var q=rb.getBoundingClientRect(); if(q.width&&q.left>W*0.5)Rp=W-q.left+10; }
+    if(W-Lp-Rp<260){ Lp=0; Rp=0; } return {left:Lp,right:Rp,top:50,bottom:0}; }
+  function fitZoom(){ var p=pad(); return Math.max(0.8,Math.min(2.4,Math.log2(0.88*Math.min(window.innerWidth-p.left-p.right,window.innerHeight-110)*Math.PI/512))); }
+  function applyMode(){ if(!G)return; var gl=view==='globe';
+    try{ G.setProjection({type:gl?'globe':'mercator'}); }catch(e){}
+    try{ G.setRenderWorldCopies(!gl); }catch(e){}
+    try{ G.setTransformConstrain(gl?null:function(ll,z){ return {center:ll,zoom:z}; }); }catch(e){}
+    try{ G.setMinZoom(gl?0.8:0); G.setMaxZoom(gl?13:16); }catch(e){}
+    try{ G.setPadding(gl?pad():{left:0,right:0,top:0,bottom:0}); }catch(e){}
+    if(Gready)OVER.forEach(function(id){ if(G.getLayer(id))G.setLayoutProperty(id,'visibility',gl?'visible':'none'); });
+    if(!gl)flatCam(); }
+  /* who made the basemap on screen: the sources of the layers now showing */
+  function attrib(){ var el=$('bmAttr'); if(!el||!G)return; var st=G.getStyle(), seen={}, out=[];
+    ((st&&st.layers)||[]).forEach(function(l){ if(!l.source||(l.layout&&l.layout.visibility==='none'))return; var a=(st.sources[l.source]||{}).attribution; if(a&&!seen[a]){ seen[a]=1; out.push(a); } });
+    el.innerHTML=out.concat(['Data: verified public sources']).join(' | '); }
+  function onBase(k){ try{ localStorage.setItem(KEYB,k); }catch(e){} var s=$('bmSel'); if(s)s.value=k; document.body.dataset.base=k; setTimeout(attrib,0); }
+  function addOverlays(){
+    G.addSource('countries',{type:'geojson',data:gCountries()}); G.addSource('intl',{type:'geojson',data:gIntl()}); G.addSource('fac',{type:'geojson',data:gFac()});
+    G.addLayer({id:'c-fill',type:'fill',source:'countries',paint:{'fill-color':'#4a8fe7','fill-opacity':['match',['get','lit'],0,0.05,0.35]}});
+    G.addLayer({id:'c-line',type:'line',source:'countries',paint:{'line-color':'#4a8fe7','line-width':['match',['get','lit'],0,0.5,1.4],'line-opacity':['match',['get','lit'],0,0.3,0.9]}});
+    G.addLayer({id:'fac',type:'circle',source:'fac',minzoom:2.5,paint:{'circle-radius':['interpolate',['linear'],['zoom'],2.5,1.1,6,2.4,10,4.5],
+      'circle-color':['match',['get','k'],'pl',FACCOL.pl,'th',FACCOL.th,'au',FACCOL.au,'el',FACCOL.el,'om',FACCOL.om,'co',FACCOL.co,'#8aa0c8'],'circle-stroke-color':'rgba(255,255,255,.8)','circle-stroke-width':['interpolate',['linear'],['zoom'],5,0,8,1]}});
+    G.addLayer({id:'intl',type:'circle',source:'intl',paint:{'circle-radius':8,'circle-color':'#e6a830','circle-stroke-color':'#ffd966','circle-stroke-width':2}});
+    G.on('click',function(e){ if(view!=='globe')return; var hit=G.queryRenderedFeatures(e.point,{layers:['intl','fac','c-fill']}); var f=hit[0];
+      if(!f){ try{ gbToWorld(); }catch(x){} return; }
+      if(f.layer.id==='intl'){ var b=internationalBodies[f.properties.i]; showInfoPanel(popHTML(b.name,vis(b.trackers),'intl','<span class="intl-badge">International</span>')); return; }
+      if(f.layer.id==='fac'){ var p=_buildFacPts()[f.properties.i]; if(p)new maplibregl.Popup({maxWidth:'270px'}).setLngLat([p.lo,p.la]).setHTML(_facPop(p)).addTo(G); return; }
+      var a3=f.properties.a3, src=null; ((window.__countries||{}).features||[]).forEach(function(x){ if(!src&&NUM2A3[x.id]===a3)src=x; }); if(!src)return;
+      try{ if(gbNav&&gbNav.iso&&gbNav.iso!==a3)gbClear(), gbNav=null, gbStack=[]; }catch(x){}
+      window.__baseClick(src,L.latLng(e.lngLat.lat,e.lngLat.lng));
+      var r=rep(a3); if(r)G.flyTo({center:r,zoom:Math.max(G.getZoom(),2.6),duration:900}); });
+    ['intl','fac','c-fill'].forEach(function(id){ G.on('mouseenter',id,function(){ G.getCanvas().style.cursor='pointer'; }); G.on('mouseleave',id,function(){ G.getCanvas().style.cursor=''; }); }); }
+  function initBM(){ if(BM)return true; if(!window.maplibregl||!window.CulpritsBasemaps)return false;
+    var saved=null; try{ saved=localStorage.getItem(KEYB); }catch(e){}
+    var ok=CulpritsBasemaps.list.some(function(b){ return b[0]===saved; }), c=map.getCenter();
+    var own=/^(localhost|127\.|welcometoyourgalaxy\.github\.io$)/.test(location.hostname);
+    document.body.classList.add('has-bm');
+    try{ BM=CulpritsBasemaps.create('globe',{initial:ok?saved:'satellite',projection:view==='globe'?'globe':'mercator',plate:(own?'':RAWROOT)+'atlas-plate.webp',center:[c.lng,c.lat],zoom:map.getZoom()-1,onApply:onBase,
+      onReady:function(){ addOverlays(); Gready=true;
+        map.eachLayer(function(l){ if(l instanceof L.TileLayer)map.removeLayer(l); });      /* the first satellite tiles step aside */
+        applyMode(); gSync(); if(window.__globeFac)window.__globeFac(); wirePins(); attrib(); }}); }
+    catch(e){ BM=null; document.body.classList.remove('has-bm'); return false; }
+    G=BM.maplibre; window.__globe=G;
+    G.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-right');
+    applyMode(); return true; }
   function setView(v,quiet){ if(v===view&&!quiet)return;
-    if(v==='globe'){ loadGL(function(ok){ if(!ok){ $('viewNote').style.display='block'; $('viewNote').textContent='The globe could not be loaded just now. The flat map is still here.'; return; }
-        var c=map.getCenter(); document.body.classList.add('v-globe'); view='globe'; mark();
-        if(!G)initGlobe(); else { G.resize(); G.jumpTo({center:[c.lng,c.lat],zoom:Math.max(1.3,map.getZoom()-1.2)}); gSync(); wirePins(); } }); }
-    else { var gc=G&&view==='globe'?G.getCenter():null, gz=G?G.getZoom():0; document.body.classList.remove('v-globe'); view='flat'; mark();
-      try{ map.invalidateSize(); if(gc&&!(gbNav&&gbNav.iso))map.setView([gc.lat,Math.max(-179,Math.min(179,gc.lng))],Math.max(2,Math.round(gz+1.2)),{animate:false}); }catch(e){} wirePins(); }
-    try{ localStorage.setItem('lamView',v); }catch(e){} }
+    if(v==='globe'){ if(!initBM()){ note('The globe could not be loaded just now. The flat map is still here.',9000); return; }
+      var c=map.getCenter(); view='globe'; document.body.classList.add('v-globe'); mark(); applyMode();
+      try{ G.resize(); G.jumpTo({center:[c.lng,c.lat],zoom:quiet?fitZoom():Math.max(fitZoom(),map.getZoom()-1.2)}); }catch(e){} gSync(); window.__globeFac(); wirePins();
+      if(quiet)hideNote(); else note(GLOBE_NOTE,7000); }
+    else { var gc=G&&view==='globe'?G.getCenter():null, gz=G?G.getZoom():0; view='flat'; document.body.classList.remove('v-globe'); mark(); hideNote();
+      try{ map.invalidateSize(); if(gc&&!(gbNav&&gbNav.iso))map.setView([gc.lat,Math.max(-179,Math.min(179,gc.lng))],Math.max(2,Math.round(gz+1.2)),{animate:false}); }catch(e){} applyMode(); wirePins(); }
+    if(!quiet)try{ localStorage.setItem(KEYV,v); }catch(e){} }
   function mark(){ document.querySelectorAll('#viewTog button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===view); }); }
   window.setMapView=setView;
   $('viewTog').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b)setView(b.dataset.v); });
@@ -1992,6 +3053,13 @@ initIndex();
   var _rb=rebuild; rebuild=function(){ _rb.apply(this,arguments); try{ gSync(); }catch(e){} };
   var _loc=locateEntry; locateEntry=function(e){ if(view==='globe'&&G){ var ll=(e.level==='International'&&typeof e.lat==='number')?[e.lng,e.lat]:(e.iso?rep(e.iso):null); if(ll){ G.flyTo({center:ll,zoom:3,duration:900}); return; } } return _loc.apply(this,arguments); };
   window.__flyTo=function(iso){ var r=rep(iso); if(!r)return; if(view==='globe'&&G)G.flyTo({center:r,zoom:Math.max(G.getZoom(),2.8),duration:900}); else try{ map.flyTo([r[1],r[0]],Math.max(map.getZoom(),4),{duration:0.8}); }catch(e){} };
+  /* the basemap menu, with the same five basemaps as the Every Seat, Every Office map */
+  (function(){ var s=$('bmSel'); if(!s)return; if(!window.CulpritsBasemaps){ s.style.display='none'; return; }
+    s.innerHTML='<optgroup label="Basemap">'+CulpritsBasemaps.list.map(function(b){ return '<option value="'+b[0]+'">'+b[1]+'</option>'; }).join('')+'</optgroup>';
+    s.addEventListener('change',function(){ if(initBM())BM.set(s.value); });
+    function place(){ var n=$('nearMe'), t=$('viewTog'); if(!n||!t)return; if(window.innerWidth<=900){ n.style.removeProperty('right'); return; }
+      n.style.setProperty('right',Math.round(window.innerWidth-t.getBoundingClientRect().left+8)+'px','important'); }
+    place(); window.addEventListener('resize',place); setTimeout(place,600); })();
 
   /* ================= the wire ================= */
   var LANGN={en:'English',es:'Español',fr:'Français',pt:'Português',de:'Deutsch',it:'Italiano',nl:'Nederlands',ru:'Русский',uk:'Українська',pl:'Polski',cs:'Čeština',ro:'Română',hu:'Magyar',el:'Ελληνικά',sv:'Svenska',tr:'Türkçe',ar:'العربية',he:'עברית',fa:'فارسی',ur:'اردو',hi:'हिन्दी',bn:'বাংলা',ta:'தமிழ்',te:'తెలుగు',mr:'मराठी',id:'Bahasa Indonesia',ms:'Bahasa Melayu',vi:'Tiếng Việt',th:'ไทย',zh:'中文',ja:'日本語',ko:'한국어',sw:'Kiswahili'};
@@ -2016,17 +3084,14 @@ initIndex();
     var h='<div class="wire-cat'+(open?'':' collapsed')+'" data-k="'+esc(key)+'"><div class="wire-cat-h"><span class="wire-cat-caret">\u25B8</span><span class="wire-cat-lb">'+label+'</span><span class="wire-cat-ct">'+list.length+'</span></div><div class="wire-cat-body">';
     if(open){ h+=list.slice(0,lim).map(itemHTML).join(''); if(list.length>lim)h+='<div class="wire-more" data-more="'+esc(key)+'">Show '+Math.min(40,list.length-lim)+' more of '+list.length+'</div>'; }
     return h+'</div></div>'; }
+  var STEP=60;
   function render(){ var box=$('wireItems'); if(!box)return; fillFilters(); var list=filtered();
     var nl=Object.keys(count(list,function(x){ return x.lang||'en'; })).length, nc=Object.keys(count(list.filter(function(x){ return x.iso; }),function(x){ return x.iso; })).length;
     var h='<div class="wire-count">'+list.length.toLocaleString()+' stories \u00b7 '+nl+' language'+(nl===1?'':'s')+' \u00b7 '+nc+' countr'+(nc===1?'y':'ies')+'</div>';
     if(!W.items.length)h='<div class="wire-load">The wire could not be read just now. Try refresh in a moment.</div>';
     else if(!list.length)h+='<div class="wire-load">No story matches these filters. Widen the dates or clear a filter.</div>';
-    else if(W.mode==='day'){ var last='', days=[], cur=null; list.forEach(function(x){ var d=new Date(x.date).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}); if(d!==last){ cur=[d,[]]; days.push(cur); last=d; } cur[1].push(x); });
-      if(days.length&&W.open['d:'+days[0][0]]===undefined)W.open['d:'+days[0][0]]=true;
-      days.slice(0,60).forEach(function(d){ h+=block('d:'+d[0],esc(d[0]),d[1]); }); }
-    else { var g={}; list.forEach(function(x){ var c=wcat(x); (g[c]=g[c]||[]).push(x); }); var keys=Object.keys(CATL).filter(function(k){ return g[k]; });
-      if(keys.length===1)W.open['t:'+keys[0]]=true;
-      keys.forEach(function(k){ h+=block('t:'+k,CATL[k],g[k]); }); }
+    else { var lim=W.lim.all||STEP; h+=list.slice(0,lim).map(itemHTML).join(''); if(list.length>lim)h+='<div class="wire-more">Show '+Math.min(STEP,list.length-lim)+' more of '+list.length.toLocaleString()+'</div>'; }
+    W.shown=Math.min(list.length,W.lim.all||STEP); W.total=list.length;
     box.innerHTML=h;
     var s=$('wireSrc'); if(s)s.textContent=W.items.length?(W.items.length.toLocaleString()+' stories in the archive \u00b7 * placed by outlet or edition'):'';
     wirePins(); }
@@ -2036,16 +3101,18 @@ initIndex();
     var urls=[WIRE_ARCHIVE_URL,'wire_archive.json'];
     (function next(i){ if(i>=urls.length){ render(); return; }
       fetch(urls[i],{cache:'no-store'}).then(function(r){ if(!r.ok)throw 0; return r.json(); }).then(function(j){ if(!Array.isArray(j)||!j.length)throw 0; W.items=j.sort(function(a,b){ return b.date-a.date; }); render(); }).catch(function(){ next(i+1); }); })(0); };
-  ['wfLang','wfCat','wfIso'].forEach(function(id){ $(id).addEventListener('change',function(){ W[{wfLang:'lang',wfCat:'cat',wfIso:'iso'}[id]]=this.value; render(); }); });
-  $('wfAge').addEventListener('change',function(){ W.age=+this.value; render(); });
-  var qT=null; $('wfQ').addEventListener('input',function(){ var v=this.value; clearTimeout(qT); qT=setTimeout(function(){ W.q=v.trim(); render(); },220); });
+  ['wfLang','wfCat','wfIso'].forEach(function(id){ $(id).addEventListener('change',function(){ W[{wfLang:'lang',wfCat:'cat',wfIso:'iso'}[id]]=this.value; top(); render(); }); });
+  $('wfAge').addEventListener('change',function(){ W.age=+this.value; top(); render(); });
+  var qT=null; $('wfQ').addEventListener('input',function(){ var v=this.value; clearTimeout(qT); qT=setTimeout(function(){ W.q=v.trim(); top(); render(); },220); });
   $('wireItems').addEventListener('click',function(e){ var c=e.target.closest('.wire-ct'); if(c){ if(!W.map)toggleMap(true); window.__flyTo(c.dataset.iso); return; }
-    var m=e.target.closest('.wire-more'); if(m){ var k=m.dataset.more; W.lim[k]=(W.lim[k]||(W.mode==='topic'?12:60))+40; render(); return; }
-    var hd=e.target.closest('.wire-cat-h'); if(hd){ var key=hd.parentNode.dataset.k; W.open[key]=!W.open[key]; var st=$('wireItems').parentNode.scrollTop; render(); $('wireItems').parentNode.scrollTop=st; } });
+    if(e.target.closest('.wire-more'))more(); });
+  function more(){ var sc=$('wireItems').parentNode, st=sc.scrollTop; W.lim.all=(W.lim.all||STEP)+STEP; render(); sc.scrollTop=st; }
+  $('wireItems').parentNode.addEventListener('scroll',function(){ if(W.shown<W.total&&this.scrollTop+this.clientHeight>this.scrollHeight-260)more(); });
+  function top(){ W.lim={}; try{ $('wireItems').parentNode.scrollTop=0; }catch(e){} }
   /* pins: one per country, with the number of stories that pass the filters */
   var pinLayer=null;
   function pinData(){ var m={}; filtered('iso').forEach(function(x){ if(x.iso)m[x.iso]=(m[x.iso]||0)+1; }); return m; }
-  function pick(iso){ W.iso=iso; W.open={}; $('wirePanel').classList.remove('collapsed'); render(); }
+  function pick(iso){ W.iso=iso; W.open={}; top(); $('wirePanel').classList.remove('collapsed'); render(); }
   function wirePins(){ var on=W.map&&window.wirePinsOn!==false, m=on?pinData():{};
     if(pinLayer){ map.removeLayer(pinLayer); pinLayer=null; } gMarkers.forEach(function(k){ k.remove(); }); gMarkers=[];
     var b=$('wireMapBtn'); if(b){ b.classList.toggle('on',W.map); b.textContent=W.map?'\u25CE Hide them on the map':'\u25CE Show them on the map'; }
@@ -2059,8 +3126,10 @@ initIndex();
   $('wireMapBtn').addEventListener('click',function(){ toggleMap(); });
   window.wirePins=wirePins;
 
-  /* start in the view used last time */
-  try{ if(localStorage.getItem('lamView')==='globe')setTimeout(function(){ setView('globe'); },1200); }catch(e){}
+  /* start on the globe, unless Flat was chosen on an earlier visit */
+  (function(){ var want='globe'; try{ if(localStorage.getItem(KEYV)==='flat')want='flat'; }catch(e){}
+    function go(){ initBM(); if(want==='globe')setView('globe',true); else mark(); }
+    if(window.maplibregl)go(); else loadGL(function(ok){ if(ok)go(); else mark(); }); })();
 })();
 </script>
 </body>
