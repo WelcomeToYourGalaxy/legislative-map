@@ -518,6 +518,10 @@ body:not(.v-globe) #globe .maplibregl-ctrl-group{display:none;}
   body #viewNote.show{display:block;}
 }
 @media (max-width:900px){ #globe .maplibregl-ctrl-bottom-right{right:auto;left:0;bottom:22px;} #viewTog select{max-width:92px;} }
+/* markers follow the basemap (colours set in theme()) */
+.intl-pin{width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:var(--m-intl,#e6dfc8);border:1.5px solid var(--m-intl-ring,#4d5a3c);box-shadow:0 1px 3px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font:700 8.5px/1 'DM Sans',sans-serif;letter-spacing:.3px;color:var(--m-intl-ink,#2b3323);}
+.wire-pin{background:var(--m-wire,#b9655f) !important;border:1.5px solid var(--m-wire-ring,#f0d9d3) !important;box-shadow:0 1px 3px rgba(0,0,0,.45) !important;color:var(--m-wire-ink,#fbf3f0) !important;line-height:23px !important;box-sizing:border-box;}
+.wire-pin.big{line-height:29px !important;}
 </style>
 <div id="sidebar">
 <div id="helpPanel">
@@ -537,7 +541,7 @@ body:not(.v-globe) #globe .maplibregl-ctrl-group{display:none;}
 
     <b>Forecast.</b> Each country’s panel opens with a <i>legislative forecast</i>: when the next election is due, how many seats usually change hands, and what the country’s record leads one to expect. The <span style="color:#ffe2a6;">Legislative Forecast</span> button at the top explains how to read any legislature’s calendar and lists the elections ahead. The dates come from Wikipedia’s list of next general elections, which this map checks twice a day, and the days to go are counted from today. The lists of members, earlier members and candidates, and the ratings of members on their own votes, have moved to the <a href="https://welcometoyourgalaxy.github.io/maps/legislative_bodies.html" target="_blank" rel="noopener" style="color:#ffe2a6;">Every Seat, Every Office</a> map.<br><br>
     <b>Navigate.</b> Click a country to zoom in &mdash; its first-level regions load and any that hold sources light up. Click a lit region to open a list of its legislators, vote records, watchdogs and other sources, and to drill deeper into its sub-divisions (state &rarr; county &rarr; municipal). Click empty space or zoom out to step back up.<br><br>
-    <b>The coloured dots are physical buildings, not the sources above</b> &mdash; town halls, parliaments and accountability offices, plotted so you can see where law-making actually happens. Zoom in to see them: <span style="color:#5aa9ff;">&#9679; blue = town halls</span>, <span style="color:#ffd166;">&#9679; yellow = parliaments</span>, <span style="color:#6be675;">&#9679; green = audit</span>, <span style="color:#c77dff;">&#9679; purple = electoral</span>, <span style="color:#ff9f43;">&#9679; orange = ombudsman</span> &mdash; zoom in, then click a dot for its name &amp; link (toggle them off, top-right, to browse regions freely).<br><br>
+    <b>The coloured dots are physical buildings, not the sources above</b> &mdash; town halls, parliaments and accountability offices, plotted so you can see where law-making actually happens. Zoom in to see them. Their colours change with the basemap, and the <i>On the map</i> box shows which colour is which &mdash; zoom in, then click a dot for its name &amp; link (toggle them off, top-right, to browse regions freely).<br><br>
     <b>Two ways to filter:</b><br>
     <b>Two views.</b> The map opens on the <i>Globe</i>: countries, international bodies, buildings and wire stories on a sphere. <i>Flat</i> is the working map, where a country&rsquo;s regions open. Switch with the buttons at the top right. The menu beside them changes the basemap: Jurassic, Atlas, Bioluminescent, Hell or Standard.<br><br>
     <b>The Global Wire</b> carries headlines about legislatures in 30 languages. The newest come first, in one list. Filter it by language, topic, country and date, and press <i>Show them on the map</i> to pin the count of stories on each country.<br><br>
@@ -646,9 +650,9 @@ body:not(.v-globe) #globe .maplibregl-ctrl-group{display:none;}
   <div class="leg-row leg-tog on" data-fk="co"><div class="leg-swatch" style="background:#4dd0c4; border-radius:50%;"></div><span class="lt-lb">County / regional council</span><span class="lt-ct"></span><span class="lt-sw"></span></div>
   <div class="leg-desc">County, regional &amp; district councils &mdash; the legislative tier between national and city (boards of supervisors, county commissions).</div>
   <div class="leg-row leg-tog on" data-fk="intl"><div class="leg-swatch" style="background:#e6a830; border-radius:50%;"></div><span class="lt-lb">International body</span><span class="lt-ct"></span><span class="lt-sw"></span></div>
-  <div class="leg-desc">Cross-border legislative &amp; transparency organisations &mdash; inter-parliamentary unions, regional assemblies and global monitoring networks. <b>Click any gold marker</b> to open it, just like a country.</div>
+  <div class="leg-desc">Cross-border legislative &amp; transparency organisations &mdash; inter-parliamentary unions, regional assemblies and global monitoring networks. <b>Click any marker lettered INT</b> to open it, just like a country.</div>
   <div class="leg-row leg-tog on" data-fk="wire"><div class="leg-swatch" style="background:#ff6b6b; border-radius:50%;"></div><span class="lt-lb">Wire stories</span><span class="lt-ct"></span><span class="lt-sw"></span></div>
-  <div class="leg-desc">Red numbered pins: how many headlines on the Global Wire are about each country. Switch them on with &ldquo;Show them on the map&rdquo; in the wire box.</div>
+  <div class="leg-desc">Numbered pins: how many headlines on the Global Wire are about each country. Switch them on with &ldquo;Show them on the map&rdquo; in the wire box.</div>
   <input type="checkbox" id="facToggle" checked style="display:none"><div id="facFilter" style="display:none"></div>
 </div>
 </div>
@@ -1598,7 +1602,7 @@ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r=>r
   // click anywhere OUTSIDE the focused country (ocean / another country / empty space) to zoom back out;
   // clicks inside the country (e.g. a gap between sub-regions) are ignored, matching the reference map.
   /* legacy zoom-out handler removed; geoBoundaries drill handles click-out */
-  const intlIcon=L.divIcon({className:'',html:`<div style="width:22px;height:22px;background:#e6a830;border:2px solid #ffd966;border-radius:50%;box-shadow:0 0 12px rgba(230,168,48,0.5);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1a1200;">INT</div>`,iconSize:[22,22],iconAnchor:[11,11]});
+  const intlIcon=L.divIcon({className:'',html:`<div class="intl-pin">INT</div>`,iconSize:[20,20],iconAnchor:[10,10]});
   internationalBodies.forEach(b=>{ if(typeof b.lat!=='number'||typeof b.lng!=='number')return; const mk=L.marker([b.lat,b.lng],{icon:intlIcon}); mk.on('click',()=>{ gbClickTime=Date.now(); showInfoPanel(popHTML(b.name,vis(b.trackers),'intl','<span class="intl-badge">International</span>')); gbPanClear(mk.getLatLng()); }); intlMarkers.push({mk,body:b}); });
   buildSubLayers(); buildCourtMarkers();
   window.__ready=true; try{loadSubData();}catch(e){} try{loadMuniData();}catch(e){} try{setTimeout(loadWire,800);}catch(e){} window.__baseStyle=baseStyle; window.__baseClick=baseClick; window.__countries=countries; rebuild(); buildCentroids(); renderIndex();
@@ -1644,7 +1648,7 @@ const FacilityLayer=L.Layer.extend({
   _rad:function(){ var z=this._map.getZoom(); return z<=3?1.1:z<=5?1.6:z<=7?2.2:z<=9?3:3.8; },
   _draw:function(){ var m=this._map,cv=this._cv,s=m.getSize(); var tl=m.containerPointToLayerPoint([0,0]); L.DomUtil.setPosition(cv,tl); cv.width=s.x; cv.height=s.y;
     var ctx=cv.getContext('2d'); ctx.clearRect(0,0,s.x,s.y); var b=m.getBounds(); var N=b.getNorth(),S=b.getSouth(),W=b.getWest(),E=b.getEast(); var r=this._rad();
-    var _vis=_facInView(S,N,W,E); for(var _i=0;_i<_vis.length;_i++){ var p=_vis[_i]; if(!facActive[p.k])continue; var pt=m.latLngToContainerPoint([p.la,p.lo]); ctx.beginPath(); ctx.arc(pt.x,pt.y,r,0,6.2832); ctx.fillStyle=FACCOL[p.k]||'#8aa0c8'; ctx.fill(); if(r>=2.3){ctx.lineWidth=1;ctx.strokeStyle='rgba(255,255,255,.8)';ctx.stroke();} } },
+    var _vis=_facInView(S,N,W,E); for(var _i=0;_i<_vis.length;_i++){ var p=_vis[_i]; if(!facActive[p.k])continue; var pt=m.latLngToContainerPoint([p.la,p.lo]); ctx.beginPath(); ctx.arc(pt.x,pt.y,r,0,6.2832); ctx.fillStyle=FACCOL[p.k]||'#8aa0c8'; ctx.fill(); if(r>=2.3){ctx.lineWidth=1;ctx.strokeStyle=window.__facEdge||'rgba(255,255,255,.8)';ctx.stroke();} } },
   _nearest:function(cp){ var m=this._map; var ll=m.containerPointToLatLng(cp), ll2=m.containerPointToLatLng([cp.x+18,cp.y+18]);
     var dla=Math.abs(ll2.lat-ll.lat)+0.002, dlo=Math.abs(ll2.lng-ll.lng)+0.002; var cand=_facInView(ll.lat-dla,ll.lat+dla,ll.lng-dlo,ll.lng+dlo);
     var best=null,bd=1e9; for(var i=0;i<cand.length;i++){ var p=cand[i]; var pt=m.latLngToContainerPoint([p.la,p.lo]); var d=Math.hypot(pt.x-cp.x,pt.y-cp.y); if(d<bd){bd=d;best=p;} }
@@ -1959,6 +1963,7 @@ initIndex();
   function fcHTML(d){ var f=d.fc||{}, h='', ls=lines(f);
     (f.turn||[]).forEach(function(t){ var p=Math.round(t[1]*100);
       h+='<div class="fc-line"><b>How many seats change hands</b>In the '+esc(t[0])+', about '+p+' in every 100 members of a new term were not members in the term before (average of the last '+(t[2]===1?'change of term':t[2]+' changes of term')+' recorded to 2019). Expect about that share of the sitting names to be gone after the next election, and expect a new member to need a year or more to learn the procedure.</div>'; });
+    if(d.note)h+='<div class="fc-line"><b>About this entry</b>'+esc(d.note)+'</div>';
     ls.forEach(function(l){ h+='<div class="fc-line"><b>'+esc(l[0])+'</b>'+esc(l[1])+'</div>'; });
     if(!ls.length&&!(f.turn||[]).length)h+='<div class="off-note">No measured indicators are available for this place, so no expectations are stated.</div>';
     h+='<div class="off-note">A forecast here is a base rate, not a prediction: what the record of this country leads one to expect, to be checked against the news. Election dates: <a href="'+WURL+'" target="_blank" rel="noopener">Wikipedia\u2019s list of next general elections</a>, '+srcNote(d)+'; this map checks the list twice a day, and the days to go are counted from today. Many dates are the latest the law allows, and an election can be called sooner. Seat shares and indicators: V-Dem Institute, V-Dem Dataset version 16 (2026), values for 2025. Turnover: computed from EveryPolitician term lists.</div>';
@@ -1969,7 +1974,12 @@ initIndex();
   function openBig(d){ fresh(d).then(function(e){ var nm=e.n||e.iso;
     window.showBigBox(nm.replace(/^the /,'The ')+' \u00b7 Legislative forecast',calHTML(e)+fcHTML(e)+'<div class="off-btns">'+peopleLink()+'</div>'); }); }
   function bindOpen(root,d){ root.querySelectorAll('button.off-open').forEach(function(b){ b.addEventListener('click',function(){ openBig(d); }); }); }
-  window.offHydrate=function(){ var els=document.querySelectorAll('#infoBody .off-box[data-iso]');
+  /* an international body with a calendar of its own gets the same box as a country */
+  var BODYCODE={'European Parliament (EU)':'EUU'};
+  window.offHydrate=function(){ var t=document.querySelector('#infoBody .popup-country');
+    if(t&&!document.querySelector('#infoBody .off-box')){ var nm=(t.firstChild&&t.firstChild.nodeType===3?t.firstChild.textContent:t.textContent).trim(), code=BODYCODE[nm];
+      if(code)t.insertAdjacentHTML('afterend',window.offBox(code)); }
+    var els=document.querySelectorAll('#infoBody .off-box[data-iso]');
     els.forEach(function(el){ if(el.dataset.done)return; el.dataset.done='1'; var iso=el.dataset.iso;
       el.innerHTML='<div class="off-load">Loading the forecast\u2026</div>';
       get(iso+'.json').then(function(d){ if(!el.isConnected)return; if(!d){ el.innerHTML=''; return; }
@@ -2963,6 +2973,7 @@ window.CulpritsBasemaps = { list: LIST.map((x) => x.slice()), create };
   var view='flat', G=null, Gready=false, BM=null, GLVER='5.24.0', gMarkers=[], KEYV='lamView2', KEYB='lamBase';
   var RAWROOT='https://raw.githubusercontent.com/WelcomeToYourGalaxy/legislative-map/main/';
   var OVER=['c-fill','c-line','fac','intl'];
+  try{ ['ABK',[41.02,43.0],'SOS',[43.97,42.23],'CYN',[33.36,35.19],'TRN',[29.63,46.84],'SOL',[44.07,9.56],'SAH',[-13.0,24.5],'EUU',[7.77,48.6]].forEach(function(x,i,a){ if(i%2===0)REP[x]=a[i+1]; }); }catch(e){}
   function loadGL(cb){ if(window.maplibregl)return cb(true);
     var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://cdn.jsdelivr.net/npm/maplibre-gl@'+GLVER+'/dist/maplibre-gl.css'; document.head.appendChild(l);
     var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/maplibre-gl@'+GLVER+'/dist/maplibre-gl.js'; s.onload=function(){ cb(true); }; s.onerror=function(){ cb(false); }; document.head.appendChild(s); }
@@ -3008,14 +3019,34 @@ window.CulpritsBasemaps = { list: LIST.map((x) => x.slice()), create };
   function attrib(){ var el=$('bmAttr'); if(!el||!G)return; var st=G.getStyle(), seen={}, out=[];
     ((st&&st.layers)||[]).forEach(function(l){ if(!l.source||(l.layout&&l.layout.visibility==='none'))return; var a=(st.sources[l.source]||{}).attribution; if(a&&!seen[a]){ seen[a]=1; out.push(a); } });
     el.innerHTML=out.concat(['Data: verified public sources']).join(' | '); }
-  function onBase(k){ try{ localStorage.setItem(KEYB,k); }catch(e){} var s=$('bmSel'); if(s)s.value=k; document.body.dataset.base=k; setTimeout(attrib,0); }
+  /* marker colours, one set for each basemap, drawn from that basemap's own tones.
+     pl parliament, th town hall, au audit, el electoral, om ombudsman, co county; then the international marker and the wire pin: [fill, ring, lettering] */
+  var THEME={
+    satellite:{pl:'#efe9d6',th:'#8fb7c9',au:'#9cc08a',el:'#b9a3cf',om:'#cf9a8f',co:'#6fb3a4',intl:['#e6dfc8','#4d5a3c','#2b3323'],wire:['#b9655f','#f0d9d3','#fbf3f0'],edge:'rgba(20,28,18,.75)'},
+    atlas:{pl:'#5a3e2b',th:'#2f5d7c',au:'#3f6b45',el:'#6b4a7a',om:'#8c4a3c',co:'#2f6f6a',intl:['#3b3226','#efe6cf','#efe6cf'],wire:['#9b3a34','#efe6cf','#f7efe0'],edge:'rgba(239,230,207,.85)'},
+    night:{pl:'#d6dfe8',th:'#6e8fc0',au:'#8fb9b3',el:'#9493c4',om:'#c5a3b8',co:'#5b8fa6',intl:['#b4d4e4','#1d3147','#0b1a2a'],wire:['#a8667c','#e9cfd8','#fbf1f4'],edge:'rgba(6,16,28,.8)'},
+    hell:{pl:'#f2dcd6',th:'#8f9aa6',au:'#b8b0a0',el:'#d9827a',om:'#a8707a',co:'#c9a39c',intl:['#f0c7bf','#4a2226','#2a0f12'],wire:['#c04a52','#f5d5d0','#fff2f0'],edge:'rgba(20,8,10,.8)'},
+    outlines:{pl:'#e2e5e8',th:'#6a9fd4',au:'#7fae6a',el:'#a07cc4',om:'#c8686a',co:'#4fb0a8',intl:['#cfd6dc','#2c3640','#161c20'],wire:['#b5577f','#f0d3df','#fdf3f7'],edge:'rgba(12,16,18,.8)'}};
+  var FACK=['pl','th','au','el','om','co'];
+  function gFacPaint(){ var ex=['match',['get','k']]; FACK.forEach(function(k){ ex.push(k,FACCOL[k]); }); ex.push('#8aa0c8'); return ex; }
+  function theme(k){ var T=THEME[k]||THEME.satellite, rs=document.documentElement.style; window.__facEdge=T.edge;
+    FACK.forEach(function(x){ FACCOL[x]=T[x]; });
+    rs.setProperty('--m-intl',T.intl[0]); rs.setProperty('--m-intl-ring',T.intl[1]); rs.setProperty('--m-intl-ink',T.intl[2]);
+    rs.setProperty('--m-wire',T.wire[0]); rs.setProperty('--m-wire-ring',T.wire[1]); rs.setProperty('--m-wire-ink',T.wire[2]);
+    document.querySelectorAll('#legend .leg-tog').forEach(function(r){ var sw=r.querySelector('.leg-swatch'), x=r.dataset.fk; if(!sw)return;
+      sw.style.background=x==='intl'?T.intl[0]:x==='wire'?T.wire[0]:(T[x]||''); sw.style.boxShadow='0 0 0 1px '+T.edge; });
+    try{ if(_facLayer&&_facLayer._draw)_facLayer._draw(); }catch(e){}
+    if(Gready){ try{ G.setPaintProperty('fac','circle-color',gFacPaint()); G.setPaintProperty('fac','circle-stroke-color',T.edge);
+      G.setPaintProperty('intl','circle-color',T.intl[0]); G.setPaintProperty('intl','circle-stroke-color',T.intl[1]); }catch(e){} } }
+  theme('satellite');
+  function onBase(k){ try{ localStorage.setItem(KEYB,k); }catch(e){} var s=$('bmSel'); if(s)s.value=k; document.body.dataset.base=k; theme(k); setTimeout(attrib,0); }
   function addOverlays(){
     G.addSource('countries',{type:'geojson',data:gCountries()}); G.addSource('intl',{type:'geojson',data:gIntl()}); G.addSource('fac',{type:'geojson',data:gFac()});
     G.addLayer({id:'c-fill',type:'fill',source:'countries',paint:{'fill-color':'#4a8fe7','fill-opacity':['match',['get','lit'],0,0.05,0.35]}});
     G.addLayer({id:'c-line',type:'line',source:'countries',paint:{'line-color':'#4a8fe7','line-width':['match',['get','lit'],0,0.5,1.4],'line-opacity':['match',['get','lit'],0,0.3,0.9]}});
     G.addLayer({id:'fac',type:'circle',source:'fac',minzoom:2.5,paint:{'circle-radius':['interpolate',['linear'],['zoom'],2.5,1.1,6,2.4,10,4.5],
-      'circle-color':['match',['get','k'],'pl',FACCOL.pl,'th',FACCOL.th,'au',FACCOL.au,'el',FACCOL.el,'om',FACCOL.om,'co',FACCOL.co,'#8aa0c8'],'circle-stroke-color':'rgba(255,255,255,.8)','circle-stroke-width':['interpolate',['linear'],['zoom'],5,0,8,1]}});
-    G.addLayer({id:'intl',type:'circle',source:'intl',paint:{'circle-radius':8,'circle-color':'#e6a830','circle-stroke-color':'#ffd966','circle-stroke-width':2}});
+      'circle-color':gFacPaint(),'circle-stroke-color':window.__facEdge||'rgba(255,255,255,.8)','circle-stroke-width':['interpolate',['linear'],['zoom'],5,0,8,1]}});
+    G.addLayer({id:'intl',type:'circle',source:'intl',paint:{'circle-radius':7,'circle-color':(THEME[BM&&BM.current()]||THEME.satellite).intl[0],'circle-stroke-color':(THEME[BM&&BM.current()]||THEME.satellite).intl[1],'circle-stroke-width':1.5}});
     G.on('click',function(e){ if(view!=='globe')return; var hit=G.queryRenderedFeatures(e.point,{layers:['intl','fac','c-fill']}); var f=hit[0];
       if(!f){ try{ gbToWorld(); }catch(x){} return; }
       if(f.layer.id==='intl'){ var b=internationalBodies[f.properties.i]; showInfoPanel(popHTML(b.name,vis(b.trackers),'intl','<span class="intl-badge">International</span>')); return; }
