@@ -314,7 +314,7 @@
   }
 </style>
 <style>
-/* ---- officials and legislative forecast ---- */
+/* ---- legislative forecast ---- */
 .off-box{margin:2px 0 10px;}
 .off-box .lens-group .lg-head{color:#ffe2a6;}
 .off-load{font-size:11.5px;color:#8aa0c8;font-style:italic;padding:3px 0;}
@@ -324,31 +324,12 @@
 .fc-line b{display:block;color:#f0ece4;font-size:12px;}
 .off-note{font-size:10.5px;line-height:1.45;color:#8a9ab5;margin:6px 0 4px;}
 .off-note a{color:var(--accent-hi);}
-.off-sub{margin:5px 0 2px;}
-.off-sub>summary{cursor:pointer;font-size:11.5px;font-weight:700;color:#bcd0ee;padding:3px 0;list-style-position:outside;margin-left:13px;}
-.off-sub>summary span{font-weight:400;color:#8a9ab5;}
-.off-list{max-height:230px;overflow-y:auto;scrollbar-width:thin;margin:2px 0 6px;padding:3px 6px;background:rgba(255,255,255,0.03);border-radius:6px;font-size:11.5px;line-height:1.5;color:#d5deee;}
-.off-list div i{color:#8a9ab5;font-style:normal;}
-.off-list .more{color:var(--accent-hi);cursor:pointer;font-weight:700;padding-top:3px;}
-.off-find{width:100%;box-sizing:border-box;background:rgba(10,14,23,0.85);color:#cdd6e6;border:1px solid var(--accent-soft);border-radius:6px;font-size:11.5px;padding:5px 8px;font-family:inherit;margin:6px 0 4px;}
-.off-find:focus{outline:none;border-color:var(--accent-hi);}
-.off-h{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#8aa0c8;margin:9px 0 2px;}
-.off-rt{width:100%;border-collapse:collapse;font-size:10.5px;color:#c4d2e8;margin:4px 0;}
-.off-rt th{font-size:9px;text-transform:uppercase;letter-spacing:.3px;color:#8aa0c8;text-align:center;padding:2px 2px;font-weight:700;}
-.off-rt th:first-child,.off-rt td:first-child{text-align:left;}
-.off-rt td{padding:2px 2px;text-align:center;border-top:1px solid rgba(255,255,255,0.06);}
-.off-rt td.n{color:#5d6a80;}
 .fc-up{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#d5deee;padding:3px 4px;border-radius:5px;cursor:pointer;}
 .fc-up:hover{background:rgba(255,255,255,0.07);}
 .fc-up i{font-style:normal;color:#ffd166;white-space:nowrap;}
 #fcBtn{pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:700;color:#ffe2a6;background:rgba(255,209,102,0.10);border:1px solid rgba(255,209,102,0.45);border-radius:16px;padding:6px 13px;margin-left:8px;transition:all .15s;}
 #fcBtn:hover{color:#fff;border-color:#ffd166;background:rgba(255,209,102,0.2);}
 @media (max-width:640px){#fcBtn{font-size:10.5px;padding:5px 11px;margin-left:5px;}}
-.off-wide{max-height:300px;padding:3px 2px;}
-.off-wide .off-rt{font-size:10px;table-layout:fixed;}
-.off-wide .off-rt th:first-child{width:38%;}
-.off-rt td i{font-style:normal;color:#8a9ab5;font-size:10px;}
-.off-rt tr.was td{color:#8a9ab5;}
 </style>
 <style>
 /* ---- round 9: sky, views, boxes that fold fully, wire filters, big box ---- */
@@ -418,7 +399,7 @@ body.v-globe #viewNote{display:block;}
 #infoBody{padding-top:40px !important;}
 @media (max-width:640px){ #infoPanel{max-height:62vh !important;} }
 
-/* the large box over the map: forecast and officials */
+/* the large box over the map */
 #bigBox{position:fixed;left:50%;top:74px;transform:translateX(-50%);width:min(840px,94vw);height:calc(100vh - 100px);z-index:1500;display:none;flex-direction:column;background:rgba(14,19,30,0.985);border:1px solid var(--accent-soft);border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,0.7);}
 #bigBox.open{display:flex;}
 #bigHead{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--accent-soft);cursor:move;user-select:none;}
@@ -432,19 +413,12 @@ body.v-globe #viewNote{display:block;}
 #bigBody .fc-up{font-size:13px;padding:5px 6px;}
 #bigBody #fcAhead{columns:2;column-gap:22px;}
 #bigBody #fcAhead .off-note{column-span:all;}
-#bigBody .off-list{max-height:none;overflow:visible;font-size:12.5px;columns:3;column-gap:18px;}
-#bigBody .off-list.off-wide{columns:auto;}
-#bigBody .off-list > div{break-inside:avoid;}
-#bigBody .off-wide .off-rt{font-size:12px;}
-#bigBody .off-rt{font-size:12px;}
-#bigBody .off-sub>summary{font-size:13px;}
-#bigBody .off-find{font-size:13px;padding:7px 10px;}
 @media (max-width:700px){ #bigBody .off-list{columns:1;} #bigBody #fcAhead{columns:1;} #bigBox{top:56px;height:calc(100vh - 66px);} }
 .off-btns{display:flex;flex-direction:column;gap:6px;margin:8px 0 6px;}
 .off-open{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font:700 12px 'DM Sans',sans-serif;color:#ffe2a6;background:rgba(255,209,102,0.09);border:1px solid rgba(255,209,102,0.4);border-radius:8px;padding:8px 10px;cursor:pointer;}
 .off-open:hover{background:rgba(255,209,102,0.2);color:#fff;}
 .off-open b{font-weight:600;color:#9fb0c8;background:rgba(255,255,255,.06);border-radius:8px;padding:0 6px;}
-.off-open a{color:inherit;text-decoration:none;}
+a.off-open{text-decoration:none;box-sizing:border-box;}
 
 /* wire */
 #wirePanel .help-head span:first-child{font-weight:700;font-size:12px;color:#e6eefc;}
@@ -514,7 +488,7 @@ a.wire-h:hover{color:#fff;text-decoration:underline;}
     </table>
     <span style="color:#8aa0c8;">The low <i>raw</i> figures for counties and municipalities reflect real-world absence &mdash; most of the world's ~47,000 counties and ~250,000 municipalities publish nothing online. A blank lower-tier unit means &ldquo;no source found,&rdquo; not &ldquo;unchecked.&rdquo; Realistic figures below the national line are estimates (&plusmn;15 pts) and sit near the ceiling of what is machine-verifiable.</span><br><br>
 
-    <b>Forecast and officials.</b> Each country’s panel opens with a <i>legislative forecast</i> &mdash; when the next election is due, how many seats usually change hands, and what the country’s record leads one to expect &mdash; and a list of its <i>officials</i>: members sitting now, earlier members who are not sitting now, and people recorded as candidates. Where a chamber publishes how each member voted, members are rated on their own votes; so far this covers the European Parliament, the United States Congress, the United Kingdom House of Commons, the Swedish Riksdag, the German Bundestag, the Norwegian Storting, the Canadian House of Commons, the Brazilian Chamber of Deputies, the Danish Folketing, the Polish Sejm, the French National Assembly, the Finnish Eduskunta, the Chilean Chamber of Deputies, the Argentine and Mexican Chambers of Deputies, the Irish Dáil, the Ukrainian Rada, the Estonian Riigikogu, the Lithuanian Seimas, the Icelandic Althingi, both houses of the Australian Parliament, the French, Italian and Brazilian Senates, and the National Assembly of South Korea. The <span style="color:#ffe2a6;">Legislative Forecast</span> button at the top explains how to read any legislature’s calendar and lists the elections ahead.<br><br>
+    <b>Forecast.</b> Each country’s panel opens with a <i>legislative forecast</i>: when the next election is due, how many seats usually change hands, and what the country’s record leads one to expect. The <span style="color:#ffe2a6;">Legislative Forecast</span> button at the top explains how to read any legislature’s calendar and lists the elections ahead. The lists of members, earlier members and candidates, and the ratings of members on their own votes, have moved to the <a href="https://welcometoyourgalaxy.github.io/maps/legislative_bodies.html" target="_blank" rel="noopener" style="color:#ffe2a6;">Every Seat, Every Office</a> map.<br><br>
     <b>Navigate.</b> Click a country to zoom in &mdash; its first-level regions load and any that hold sources light up. Click a lit region to open a list of its legislators, vote records, watchdogs and other sources, and to drill deeper into its sub-divisions (state &rarr; county &rarr; municipal). Click empty space or zoom out to step back up.<br><br>
     <b>The coloured dots are physical buildings, not the sources above</b> &mdash; town halls, parliaments and accountability offices, plotted so you can see where law-making actually happens. Zoom in to see them: <span style="color:#5aa9ff;">&#9679; blue = town halls</span>, <span style="color:#ffd166;">&#9679; yellow = parliaments</span>, <span style="color:#6be675;">&#9679; green = audit</span>, <span style="color:#c77dff;">&#9679; purple = electoral</span>, <span style="color:#ff9f43;">&#9679; orange = ombudsman</span> &mdash; zoom in, then click a dot for its name &amp; link (toggle them off, top-right, to browse regions freely).<br><br>
     <b>Two ways to filter:</b><br>
@@ -1825,11 +1799,10 @@ initIndex();
 })();
 </script>
 <script>
-/* ---- officials and legislative forecast: one file per country in officials/, built by tools/build_officials.py ---- */
+/* ---- legislative forecast: one small file per country in forecast/. The lists of members moved to the Every Seat, Every Office map ---- */
 (function(){
-  var BASES=['https://raw.githubusercontent.com/WelcomeToYourGalaxy/legislative-map/main/officials/','officials/'];
-  var cache={}, MAXROWS=300;
-  var SRC={os:'OpenSanctions',wd:'Wikidata',wp:'Wikipedia',wl:'Wikipedia member tables',of:'the parliament\u2019s own website',ep:'EveryPolitician',glp:'Global Leadership Project'};
+  var BASES=['https://raw.githubusercontent.com/WelcomeToYourGalaxy/legislative-map/main/forecast/','forecast/'];
+  var cache={}, BODIES='https://welcometoyourgalaxy.github.io/maps/legislative_bodies.html';
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function get(name){ if(cache[name])return cache[name];
     cache[name]=fetch(BASES[0]+name).then(function(r){ if(!r.ok)throw 0; return r.json(); })
@@ -1851,69 +1824,15 @@ initIndex();
     if(!(f.lines||[]).length&&!(f.turn||[]).length)h+='<div class="off-note">No measured indicators are available for this place, so no expectations are stated.</div>';
     h+='<div class="off-note">A forecast here is a base rate, not a prediction: what the record of this country leads one to expect, to be checked against the news. Dates the next election is due: Wikipedia\u2019s list of next general elections, read 28 December 2026; many are the latest date the law allows, and an election can be called sooner. Seat shares and indicators: V-Dem Institute, V-Dem Dataset version 16 (2026), values for 2025. Turnover: computed from EveryPolitician term lists.</div>';
     return h; }
-  function rows(list,fmt,lim){ var h='',n=Math.min(list.length,lim);
-    for(var i=0;i<n;i++)h+='<div>'+fmt(list[i])+'</div>';
-    if(list.length>n)h+='<div class="more" data-more="1">Show all '+list.length.toLocaleString()+'</div>';
-    return h; }
-  function offHTML(d){ var P=d.parties||[], nc=0,np=0,nk=0;
-    d.cur.forEach(function(p){nc+=p.m.length;}); d.past.forEach(function(p){np+=p.m.length;}); d.cand.forEach(function(p){nk+=p.m.length;});
-    var h='<input class="off-find" type="text" placeholder="Find a name or a party\u2026" autocomplete="off">';
-    h+='<div class="off-h">Sitting now &middot; '+nc.toLocaleString()+(d.seats&&nc?' listed':'')+'</div>';
-    if(!nc)h+='<div class="off-note">No list of sitting members was found in the sources used. The most recent list on record is under earlier members below.</div>';
-    d.cur.forEach(function(p,i){ h+='<details class="off-sub" data-k="cur" data-i="'+i+'"><summary>'+esc(p.l)+' <span>&middot; '+p.m.length+' &middot; '+SRC[p.src]+'</span></summary><div class="off-list"></div></details>'; });
-    h+='<div class="off-h">Earlier members not sitting now &middot; '+np.toLocaleString()+'</div>';
-    if(np)h+='<div class="off-note">People recorded in an earlier term. Former members are the most likely source of returning candidates, appointees and lobbyists.</div>';
-    d.past.forEach(function(p,i){ h+='<details class="off-sub" data-k="past" data-i="'+i+'"><summary>'+esc(p.l)+' <span>&middot; '+p.m.length+' &middot; '+esc(p.note)+' &middot; '+SRC[p.src]+'</span></summary><div class="off-list"></div></details>'; });
-    h+='<div class="off-h">Candidates on record since 2015, not sitting now &middot; '+nk.toLocaleString()+'</div>';
-    if(nk)h+='<div class="off-note">People recorded as standing at an election. Coverage depends on what volunteers have entered in Wikidata, so it is deep in a few countries and thin in most.</div>';
-    d.cand.forEach(function(p,i){ h+='<details class="off-sub" data-k="cand" data-i="'+i+'"><summary>'+esc(p.l)+' <span>&middot; '+p.m.length+'</span></summary><div class="off-list"></div></details>'; });
-    (d.rated||[]).forEach(function(R,i){ var ns=R.m.filter(function(m){return m[3];}).length;
-      h+='<div class="off-h">Rated on their own votes &middot; '+R.m.length+'</div>'+
-        '<details class="off-sub off-rated" data-k="rated" data-i="'+i+'"><summary>'+esc(R.l)+' <span>&middot; '+ns+' sitting, '+(R.m.length-ns)+' earlier &middot; '+esc(R.srcname||'HowTheyVote.eu')+'</span></summary><div class="off-list off-wide"></div></details>'+
-        '<div class="off-note">These are ratings of the member, from every recorded vote between '+esc(day(R.from))+' and '+esc(day(R.to))+'. For each subject the figure is the share of the member\u2019s For and Against votes that fell on the named side, from 0 to 100. Where the side is set by two opposing groups, only the votes on which they split are counted. '+esc(R.sides||'')+' A dash means fewer than '+R.minv+' such votes. Grp.: how often the member voted with most of their own group. Pres.: the share of recorded votes the member took part in. A figure shows how a member voted when the sides split. It does not measure belief or the quality of the laws.</div>'; });
-    var rated=P.filter(function(p){return p.r;});
-    if(rated.length){ var K=[['env','Env.'],['lgbt','LGBT'],['immig','Immig.'],['welf','Welfare'],['lr','L\u2013R'],['client','Favours']];
-      h+='<div class="off-h">Where the parties stand</div><table class="off-rt"><tr><th>Party</th>'+K.map(function(k){return '<th>'+k[1]+'</th>';}).join('')+'</tr>';
-      rated.forEach(function(p){ h+='<tr><td>'+esc(p.n)+'</td>'+K.map(function(k){ var v=p.r[k[0]]; return v==null?'<td class="n">&ndash;</td>':'<td>'+(k[0]==='env'?Math.round(v*100)+'%':v)+'</td>'; }).join('')+'</tr>'; });
-      h+='</table><div class="off-note">These are ratings of the party, not of the member. '+((d.rated||[]).some(function(R){return R.l.indexOf('European Parliament')<0;})?'Members of the national chamber are scored one by one on their own votes in the list above. ':'This country\u2019s national chamber is not scored member by member: either it publishes no usable record of how each member voted, or the map has not reached it yet. Until then a member can only be read through their party. ')+'Environment: share of experts who named it among the party\u2019s main issues. LGBT equality and immigration: 0 (strongly opposes) to 4 (strongly supports). Welfare: 0 (opposes public welfare) to 5 (wants it for everyone). Left to right on the economy: 0 to 6. Favours for votes: 0 (none) to 4 (its main effort). Source: V-Party, V-Dem Institute, latest election coded to 2019.</div>'; }
-    h+='<div class="off-note">Sitting members: OpenSanctions Politically Exposed Persons (CC BY-NC 4.0), Wikidata and, where those have none, Wikipedia\u2019s member tables or the parliament\u2019s own website, read December 2026. Earlier members: EveryPolitician (terms to 2019), Wikidata and the Global Leadership Project (about 2010 to 2013). Lists can be out of date or incomplete. Names are matched by spelling, so a person whose name is written two ways can appear twice.</div>';
-    return h; }
-  function fillRated(det,d,all){ var R=d.rated[+det.dataset.i], box=det.querySelector('.off-list');
-    var q=(det.closest('.off-body').querySelector('.off-find').value||'').toLowerCase().trim();
-    var list=R.m; if(q)list=list.filter(function(m){ return (m[0]+' '+m[1]+' '+m[2]).toLowerCase().indexOf(q)>=0; });
-    var n=all?list.length:Math.min(list.length,MAXROWS), c=function(v){ return v==null?'<td class="n">&ndash;</td>':'<td>'+v+'</td>'; };
-    var h='<table class="off-rt"><tr><th>Member</th><th title="Environment and climate">Env.</th><th title="Equality: women, LGBT people, non-discrimination">Eq.</th><th title="Asylum and migration, towards more open">Mig.</th><th title="Workers and welfare">Work</th><th title="Voted with own group">Grp.</th><th title="Took part in votes">Pres.</th></tr>';
-    for(var i=0;i<n;i++){ var m=list[i]; h+='<tr'+(m[3]?'':' class="was"')+'><td>'+esc(m[0])+'<br><i>'+esc([m[1],m[2]].filter(Boolean).join(' \u00b7 '))+(m[3]?'':' \u00b7 earlier')+'</i></td>'+c(m[4])+c(m[5])+c(m[6])+c(m[7])+c(m[8])+c(m[9])+'</tr>'; }
-    h+='</table>'+(list.length>n?'<div class="more" data-more="1">Show all '+list.length+'</div>':'');
-    box.innerHTML=list.length?h:'<div><i>No match.</i></div>'; return list.length; }
-  function fill(det,d,all){ if(det.dataset.k==='rated')return fillRated(det,d,all); var p=d[det.dataset.k][+det.dataset.i], P=d.parties||[], box=det.querySelector('.off-list'), k=det.dataset.k;
-    var q=(det.closest('.off-body').querySelector('.off-find').value||'').toLowerCase().trim();
-    var fmt=k==='cur'?function(m){ var pn=m[1]>=0&&P[m[1]]?P[m[1]].n:''; return esc(m[0])+(pn?' <i>&middot; '+esc(pn)+'</i>':''); }
-      :k==='past'?function(m){ var y=m[2]&&m[3]&&m[2]!==m[3]?m[2]+'\u2013'+m[3]:(m[3]||m[2]||''); return esc(m[0])+(m[1]?' <i>&middot; '+esc(m[1])+'</i>':'')+(y?' <i>&middot; '+y+'</i>':''); }
-      :function(m){ return esc(m[0])+(m[1]?' <i>&middot; '+esc(m[1])+'</i>':'')+(m[2]?' <i>&middot; '+esc(m[2])+'</i>':''); };
-    var list=p.m; if(q)list=list.filter(function(m){ var pn=k==='cur'?(m[1]>=0&&P[m[1]]?P[m[1]].n:''):(m[1]||''); return (m[0]+' '+pn).toLowerCase().indexOf(q)>=0; });
-    box.innerHTML=list.length?rows(list,fmt,all?1e9:MAXROWS):'<div><i>No match.</i></div>';
-    var s=det.querySelector('summary span'); if(s&&q)s.setAttribute('data-hit',list.length);
-    return list.length; }
-  function wire(el,d){ var body=el.querySelector('.off-body'); if(!body)return;
-    body.addEventListener('toggle',function(e){ var t=e.target; if(t.classList&&t.classList.contains('off-sub')&&t.open)fill(t,d,false); },true);
-    body.addEventListener('click',function(e){ if(e.target.getAttribute&&e.target.getAttribute('data-more')){ fill(e.target.closest('.off-sub'),d,true); } });
-    var inp=body.querySelector('.off-find'), tm=null;
-    if(inp)inp.addEventListener('input',function(){ clearTimeout(tm); tm=setTimeout(function(){ var q=inp.value.trim();
-      body.querySelectorAll('.off-sub').forEach(function(det){ if(q){ var n=fill(det,d,false); det.open=n>0; det.style.display=n?'':'none'; } else { det.style.display=''; det.open=false; } }); },220); }); }
-  function boxHTML(d){ var nc=0,np=0,nk=0; d.cur.forEach(function(p){nc+=p.m.length;}); d.past.forEach(function(p){np+=p.m.length;}); d.cand.forEach(function(p){nk+=p.m.length;});
-    var nl=((d.fc||{}).lines||[]).length+((d.fc||{}).turn||[]).length;
-    var nm=esc(d.n||d.iso);
-    return calHTML(d)+'<div class="off-btns"><button type="button" class="off-open" data-w="fc"><span>Legislative forecast: what to expect</span><b>'+nl+'</b></button>'+
-      '<button type="button" class="off-open" data-w="off"><span>Officials: sitting, earlier and standing</span><b>'+(nc+np+nk).toLocaleString()+'</b></button></div>'; }
+  function peopleLink(){ return '<a class="off-open" href="'+BODIES+'" target="_blank" rel="noopener"><span>Members, earlier members and candidates: on the Every Seat, Every Office map</span><b>\u2197</b></a>'; }
+  function boxHTML(d){ var nl=((d.fc||{}).lines||[]).length+((d.fc||{}).turn||[]).length;
+    return calHTML(d)+'<div class="off-btns"><button type="button" class="off-open" data-w="fc"><span>Legislative forecast: what to expect</span><b>'+nl+'</b></button>'+peopleLink()+'</div>'; }
   function openBig(d,w){ var nm=d.n||d.iso;
-    if(w==='off'){ window.showBigBox(nm+' \u00b7 Officials','<div class="off-box" data-done="1"><div class="off-body">'+offHTML(d)+'</div></div>',function(body){ wire(body.querySelector('.off-box'),d); }); return; }
-    var nc=0; d.cur.forEach(function(p){nc+=p.m.length;}); d.past.forEach(function(p){nc+=p.m.length;}); d.cand.forEach(function(p){nc+=p.m.length;});
-    window.showBigBox(nm+' \u00b7 Legislative forecast',calHTML(d)+fcHTML(d)+'<div class="off-btns"><button type="button" class="off-open" data-w="off"><span>Officials: sitting, earlier and standing</span><b>'+nc.toLocaleString()+'</b></button></div>',function(body){ bindOpen(body,d); }); }
-  function bindOpen(root,d){ root.querySelectorAll('.off-open').forEach(function(b){ b.addEventListener('click',function(){ openBig(d,b.dataset.w); }); }); }
+    window.showBigBox(nm+' \u00b7 Legislative forecast',calHTML(d)+fcHTML(d)+'<div class="off-btns">'+peopleLink()+'</div>'); }
+  function bindOpen(root,d){ root.querySelectorAll('button.off-open').forEach(function(b){ b.addEventListener('click',function(){ openBig(d,b.dataset.w); }); }); }
   window.offHydrate=function(){ var els=document.querySelectorAll('#infoBody .off-box[data-iso]');
     els.forEach(function(el){ if(el.dataset.done)return; el.dataset.done='1'; var iso=el.dataset.iso;
-      el.innerHTML='<div class="off-load">Loading the forecast and the officials\u2026</div>';
+      el.innerHTML='<div class="off-load">Loading the forecast\u2026</div>';
       get(iso+'.json').then(function(d){ if(!el.isConnected)return; if(!d){ el.innerHTML=''; return; } el.innerHTML=boxHTML(d); bindOpen(el,d); }); }); };
   window.offBox=function(iso){ return '<div class="off-box" data-iso="'+esc(iso)+'"></div>'; };
   /* the world view: how to read any legislature's calendar, and the elections ahead */
@@ -1924,21 +1843,21 @@ initIndex();
    ['The year before an election','Expect fewer hard decisions and more spending that voters can see. Unpopular measures are delayed until after the vote.'],
    ['After the vote, before the handover','Where an outgoing chamber keeps sitting after it has lost an election, expect it to pass what it could not pass before, since its members no longer face the voters.'],
    ['When no one wins outright','Expect weeks or months of bargaining before a government forms. The written agreement between the parties is the best single guide to the laws of the next term.'],
-   ['Most of the names stay, some go','In most chambers a majority of members return. The people who leave do not disappear: former members come back as candidates, ministers, appointees and lobbyists, which is why this map lists them.'],
+   ['Most of the names stay, some go','In most chambers a majority of members return. The people who leave do not disappear: former members come back as candidates, ministers, appointees and lobbyists, which is why the Every Seat, Every Office map lists them.'],
    ['Where to look','A bill is easiest to change early: at consultation, then in committee. By the final vote the outcome is usually known. Use the Votes &amp; Bills lens for the record, Lobbying and Campaign $ for who is asking, and the audit and electoral bodies on the map for what happens afterwards.']];
   window.offWorld=function(){ var h='<div class="off-box" data-done="1">';
-    h+='<div class="off-note" style="font-size:11.5px;color:#c4d2e8;">What to expect from a legislature, and how to find your way around one. Select any country on the map for its own forecast and the people in and around its chamber.</div>';
+    h+='<div class="off-note" style="font-size:11.5px;color:#c4d2e8;">What to expect from a legislature, and how to find your way around one. Select any country on the map for its own forecast. The people in and around each chamber are listed on the <a href="'+BODIES+'" target="_blank" rel="noopener">Every Seat, Every Office</a> map.</div>';
     h+='<div class="lens-group"><div class="lg-head" onclick="this.parentNode.classList.toggle(\'collapsed\')"><span class="lg-caret">&#9662;</span>How to read the territory</div><div class="lg-body">'+GUIDE.map(function(g){ return '<div class="fc-line"><b>'+g[0]+'</b>'+g[1]+'</div>'; }).join('')+'</div></div>';
     h+='<div class="lens-group"><div class="lg-head" onclick="this.parentNode.classList.toggle(\'collapsed\')"><span class="lg-caret">&#9662;</span>Elections ahead</div><div class="lg-body" id="fcAhead"><div class="off-load">Loading the calendar\u2026</div></div></div>';
-    h+='<div class="lens-group collapsed"><div class="lg-head" onclick="this.parentNode.classList.toggle(\'collapsed\')"><span class="lg-caret">&#9662;</span>Who is listed</div><div class="lg-body" id="fcCover"></div></div></div>';
+    h+='</div>';
     window.showBigBox('Legislative forecast',h,function(){
-    get('index.json').then(function(ix){ var a=document.getElementById('fcAhead'), c=document.getElementById('fcCover'); if(!a)return;
+    get('index.json').then(function(ix){ var a=document.getElementById('fcAhead'); if(!a)return;
       if(!ix){ a.innerHTML='<div class="off-note">The calendar could not be loaded.</div>'; return; }
       var up=[]; Object.keys(ix.c).forEach(function(iso){ var x=ix.c[iso]; if(x.next)up.push([x.next[1],iso,x.n,x.next[0]]); }); up.sort();
       a.innerHTML=(up.length?up.map(function(u){ return '<div class="fc-up" data-iso="'+u[1]+'" title="'+esc(u[3])+'"><span>'+esc(u[2])+'</span><i>'+esc(day(u[0]))+'</i></div>'; }).join(''):'<div class="off-note">No dated election ahead is recorded.</div>')+
         '<div class="off-note">The date by which each country\u2019s next election to its legislature is due, from Wikipedia\u2019s list of next general elections, read '+esc(day(ix.built))+'. Many are the latest date the law allows, and an election can be called sooner.</div>';
       a.addEventListener('click',function(e){ var r=e.target.closest('.fc-up'); if(r)window.offOpen(r.dataset.iso,r.querySelector('span').textContent); });
-      if(c)c.innerHTML='<div class="fc-cal"><b>Sitting now</b><span>'+ix.current.toLocaleString()+' members in '+ix.countries_current+' countries</span><b>Earlier</b><span>'+ix.earlier.toLocaleString()+' people recorded in an earlier term and not sitting now</span><b>Candidates</b><span>'+ix.candidates.toLocaleString()+' people recorded as standing since 2015 and not sitting now</span></div><div class="off-note">'+ix.countries_any+' countries and territories have at least one list. Sources: OpenSanctions, Wikidata, EveryPolitician, the Global Leadership Project.</div>'; }); }); };
+ }); }); };
   window.offOpen=function(iso,name){ try{ if(window.__flyTo)window.__flyTo(iso); }catch(e){}
     get(iso+'.json').then(function(d){ if(d)openBig(d,'fc'); }); };
   var b=document.getElementById('fcBtn'); if(b)b.addEventListener('click',window.offWorld);
