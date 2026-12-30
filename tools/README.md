@@ -37,3 +37,7 @@ country's file. Other chambers need their own vote data and are added the same w
 `tools/rate_kr_members.py DIR OUT.json` does the same for South Korea's National Assembly from the public kna database
 (github.com/kyusik-yang/kna, no key). Put OUT.json in WORKDIR as `ratings_kor.json`. It publishes loyalty only; the
 reason is at the top of the script.
+
+`tools/add_sitting_lists.py` (run at the end of a rebuild) fills places with no sitting list from
+`tools/data/sitting_wikipedia.json`: names read from Wikipedia member tables with `tools/wikitables.py`, on the date
+recorded in the file. Check those lists again after each place's next election.
