@@ -1665,7 +1665,7 @@ initIndex();
 (function(){
   var BASES=['https://raw.githubusercontent.com/WelcomeToYourGalaxy/legislative-map/main/officials/','officials/'];
   var cache={}, MAXROWS=300;
-  var SRC={os:'OpenSanctions',wd:'Wikidata',wp:'Wikipedia',wl:'Wikipedia member tables',ep:'EveryPolitician',glp:'Global Leadership Project'};
+  var SRC={os:'OpenSanctions',wd:'Wikidata',wp:'Wikipedia',wl:'Wikipedia member tables',of:'the parliament\u2019s own website',ep:'EveryPolitician',glp:'Global Leadership Project'};
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function get(name){ if(cache[name])return cache[name];
     cache[name]=fetch(BASES[0]+name).then(function(r){ if(!r.ok)throw 0; return r.json(); })
@@ -1712,7 +1712,7 @@ initIndex();
       h+='<div class="off-h">Where the parties stand</div><table class="off-rt"><tr><th>Party</th>'+K.map(function(k){return '<th>'+k[1]+'</th>';}).join('')+'</tr>';
       rated.forEach(function(p){ h+='<tr><td>'+esc(p.n)+'</td>'+K.map(function(k){ var v=p.r[k[0]]; return v==null?'<td class="n">&ndash;</td>':'<td>'+(k[0]==='env'?Math.round(v*100)+'%':v)+'</td>'; }).join('')+'</tr>'; });
       h+='</table><div class="off-note">These are ratings of the party, not of the member. '+((d.rated||[]).some(function(R){return R.l.indexOf('European Parliament')<0;})?'Members of the national chamber are scored one by one on their own votes in the list above. ':'This country\u2019s national chamber is not scored member by member: either it publishes no usable record of how each member voted, or the map has not reached it yet. Until then a member can only be read through their party. ')+'Environment: share of experts who named it among the party\u2019s main issues. LGBT equality and immigration: 0 (strongly opposes) to 4 (strongly supports). Welfare: 0 (opposes public welfare) to 5 (wants it for everyone). Left to right on the economy: 0 to 6. Favours for votes: 0 (none) to 4 (its main effort). Source: V-Party, V-Dem Institute, latest election coded to 2019.</div>'; }
-    h+='<div class="off-note">Sitting members: OpenSanctions Politically Exposed Persons (CC BY-NC 4.0), Wikidata and, where those have none, Wikipedia\u2019s member tables, read December 2026. Earlier members: EveryPolitician (terms to 2019), Wikidata and the Global Leadership Project (about 2010 to 2013). Lists can be out of date or incomplete. Names are matched by spelling, so a person whose name is written two ways can appear twice.</div>';
+    h+='<div class="off-note">Sitting members: OpenSanctions Politically Exposed Persons (CC BY-NC 4.0), Wikidata and, where those have none, Wikipedia\u2019s member tables or the parliament\u2019s own website, read December 2026. Earlier members: EveryPolitician (terms to 2019), Wikidata and the Global Leadership Project (about 2010 to 2013). Lists can be out of date or incomplete. Names are matched by spelling, so a person whose name is written two ways can appear twice.</div>';
     return h; }
   function fillRated(det,d,all){ var R=d.rated[+det.dataset.i], box=det.querySelector('.off-list');
     var q=(det.closest('.off-body').querySelector('.off-find').value||'').toLowerCase().trim();
