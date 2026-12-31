@@ -621,7 +621,7 @@ body:not(.v-globe) #globe .maplibregl-ctrl-group{display:none;}
 <canvas id="sky"></canvas>
 <div id="map"></div>
 <div id="globe"></div>
-<div id="viewTog"><button type="button" data-v="globe" title="The world as a globe">&#127760; Globe</button><button type="button" data-v="flat" class="on" title="The flat working map">&#9645; Flat</button><select id="bmSel" title="Basemap" aria-label="Basemap"></select><button type="button" class="tg on" id="tgNames" title="Show or hide place names">Names</button><button type="button" class="tg on" id="tgIntl" title="Show or hide the markers of international bodies">Intl</button></div>
+<div id="viewTog"><button type="button" data-v="globe" title="The world as a globe">&#127760; Globe</button><button type="button" data-v="flat" class="on" title="The flat working map">&#9645; Flat</button><select id="bmSel" title="Basemap" aria-label="Basemap"></select><button type="button" class="tg on" id="tgNames" title="Show or hide place names">Names</button></div>
 <div id="bmAttr"></div>
 <div id="viewNote">The globe shows countries, international bodies, buildings and wire stories. To open a country’s regions, switch to Flat.</div>
 <div id="bigBox"><div id="bigHead" title="Drag to move"><span class="bb-nav"><button id="bigBack" type="button" title="Back">&#8249;</button><button id="bigFwd" type="button" title="Forward">&#8250;</button></span><span id="bigTitle"></span><span id="bigClose" title="Close">&times;</span></div><div id="bigBody"></div></div>
@@ -650,6 +650,8 @@ body:not(.v-globe) #globe .maplibregl-ctrl-group{display:none;}
 <div id="legend">
   <div class="box-head" onclick="document.getElementById('legend').classList.toggle('lgcol')" title="Fold this box"><span>On the map</span><i>&#9662;</i></div>
   <div class="leg-hint">Click a row to switch it on or off.<a data-all="1">all on</a><a data-all="0">all off</a></div>
+  <div class="leg-row leg-tog on" data-fk="intl"><div class="leg-swatch" style="background:#e6a830; border-radius:50%;"></div><span class="lt-lb">International body</span><span class="lt-ct"></span><span class="lt-sw"></span></div>
+  <div class="leg-desc">Cross-border legislative &amp; transparency organisations &mdash; inter-parliamentary unions, regional assemblies and global monitoring networks. <b>Click any marker lettered INT</b> to open it, just like a country.</div>
   <div class="leg-row leg-tog on" data-fk="pl"><div class="leg-swatch" style="background:#ffd166; border-radius:50%;"></div><span class="lt-lb">Parliament / legislature</span><span class="lt-ct"></span><span class="lt-sw"></span></div>
   <div class="leg-desc">National &amp; state law-making chambers &mdash; parliaments, congresses, assemblies, senates. The lawmakers themselves; the seat of the legislative branch you hold to account.</div>
   <div class="leg-row leg-tog on" data-fk="th"><div class="leg-swatch" style="background:#5aa9ff; border-radius:50%;"></div><span class="lt-lb">Town hall / council</span><span class="lt-ct"></span><span class="lt-sw"></span></div>
@@ -662,8 +664,6 @@ body:not(.v-globe) #globe .maplibregl-ctrl-group{display:none;}
   <div class="leg-desc">Public-complaints offices &mdash; investigate maladministration and defend citizens against government and legislative overreach.</div>
   <div class="leg-row leg-tog on" data-fk="co"><div class="leg-swatch" style="background:#4dd0c4; border-radius:50%;"></div><span class="lt-lb">County / regional council</span><span class="lt-ct"></span><span class="lt-sw"></span></div>
   <div class="leg-desc">County, regional &amp; district councils &mdash; the legislative tier between national and city (boards of supervisors, county commissions).</div>
-  <div class="leg-row leg-tog on" data-fk="intl"><div class="leg-swatch" style="background:#e6a830; border-radius:50%;"></div><span class="lt-lb">International body</span><span class="lt-ct"></span><span class="lt-sw"></span></div>
-  <div class="leg-desc">Cross-border legislative &amp; transparency organisations &mdash; inter-parliamentary unions, regional assemblies and global monitoring networks. <b>Click any marker lettered INT</b> to open it, just like a country.</div>
   <div class="leg-row leg-tog on" data-fk="wire"><div class="leg-swatch" style="background:#ff6b6b; border-radius:50%;"></div><span class="lt-lb">Wire stories</span><span class="lt-ct"></span><span class="lt-sw"></span></div>
   <div class="leg-desc">Numbered pins: how many headlines on the Global Wire are about each country. Switch them on with &ldquo;Show them on the map&rdquo; in the wire box.</div>
   <input type="checkbox" id="facToggle" checked style="display:none"><div id="facFilter" style="display:none"></div>
@@ -3106,14 +3106,8 @@ window.CulpritsBasemaps = { list: LIST.map((x) => x.slice()), create };
   var _rb=rebuild; rebuild=function(){ _rb.apply(this,arguments); try{ gSync(); }catch(e){} };
   var _loc=locateEntry; locateEntry=function(e){ if(view==='globe'&&G){ var ll=(e.level==='International'&&typeof e.lat==='number')?[e.lng,e.lat]:(e.iso?rep(e.iso):null); if(ll){ G.flyTo({center:ll,zoom:3,duration:900}); return; } } return _loc.apply(this,arguments); };
   window.__flyTo=function(iso){ var r=rep(iso); if(!r)return; if(view==='globe'&&G)G.flyTo({center:r,zoom:Math.max(G.getZoom(),2.8),duration:900}); else try{ map.flyTo([r[1],r[0]],Math.max(map.getZoom(),4),{duration:0.8}); }catch(e){} };
-  /* two switches beside the basemap menu: place names, and the international bodies' markers */
-  (function(){ var n=$('tgNames'), t=$('tgIntl'), row=document.querySelector('#legend .leg-tog[data-fk="intl"]');
-    if(n){ n.classList.toggle('on',namesOn); n.addEventListener('click',function(){ setNames(!namesOn); }); }
-    function sync(){ if(t)t.classList.toggle('on',window.intlOn!==false); try{ localStorage.setItem('lamIntl',window.intlOn!==false?'1':'0'); }catch(e){} }
-    if(t&&row){ t.addEventListener('click',function(){ row.click(); });
-      $('legend').addEventListener('click',function(){ setTimeout(sync,0); });
-      var off=false; try{ off=localStorage.getItem('lamIntl')==='0'; }catch(e){}
-      if(off&&window.intlOn!==false)setTimeout(function(){ row.click(); },1500); else sync(); } })();
+  /* the place-names switch beside the basemap menu */
+  (function(){ var n=$('tgNames'); if(!n)return; n.classList.toggle('on',namesOn); n.addEventListener('click',function(){ setNames(!namesOn); }); })();
   /* the basemap menu, with the same five basemaps as the Every Seat, Every Office map */
   (function(){ var s=$('bmSel'); if(!s)return; if(!window.CulpritsBasemaps){ s.style.display='none'; return; }
     s.innerHTML='<optgroup label="Basemap">'+CulpritsBasemaps.list.map(function(b){ return '<option value="'+b[0]+'">'+b[1]+'</option>'; }).join('')+'</optgroup>';
